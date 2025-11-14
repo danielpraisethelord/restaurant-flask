@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Restaurant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-900 min-h-screen flex items-center justify-center">
+    <div
+      class="bg-gray-800 rounded-lg shadow-xl border border-gray-700 p-8 w-full max-w-md"
+    >
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-light text-gray-100 mb-2">
+          Restaurant System
+        </h1>
+        <p class="text-gray-400 text-sm">Ingrese su código de acceso</p>
+      </div>
+
+      <!-- Display Code -->
+      <div class="mb-6">
+        <div
+          class="bg-gray-900 rounded-lg p-4 text-center border border-gray-700"
+        >
+          <input
+            type="text"
+            id="codeDisplay"
+            readonly
+            class="text-4xl font-light text-center bg-transparent border-none outline-none w-full text-gray-100 tracking-widest"
+            value="----"
+            maxlength="4"
+          />
+        </div>
+        <div
+          id="errorMessage"
+          class="mt-2 text-red-400 text-sm text-center hidden"
+        ></div>
+        <div
+          id="successMessage"
+          class="mt-2 text-green-400 text-sm text-center hidden"
+        ></div>
+      </div>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-2 mb-6">
+        <button
+          onclick="addDigit('1')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          1
+        </button>
+        <button
+          onclick="addDigit('2')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          2
+        </button>
+        <button
+          onclick="addDigit('3')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          3
+        </button>
+        <button
+          onclick="addDigit('4')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          4
+        </button>
+        <button
+          onclick="addDigit('5')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          5
+        </button>
+        <button
+          onclick="addDigit('6')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          6
+        </button>
+        <button
+          onclick="addDigit('7')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          7
+        </button>
+        <button
+          onclick="addDigit('8')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          8
+        </button>
+        <button
+          onclick="addDigit('9')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          9
+        </button>
+        <button
+          onclick="clearCode()"
+          class="bg-gray-700 hover:bg-red-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          C
+        </button>
+        <button
+          onclick="addDigit('0')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          0
+        </button>
+        <button
+          onclick="deleteDigit()"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          ⌫
+        </button>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        onclick="validateCode()"
+        id="submitBtn"
+        class="w-full bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-3 px-4 rounded border border-gray-600 text-lg transition duration-200 disabled:bg-gray-800 disabled:text-gray-600 disabled:border-gray-700 disabled:cursor-not-allowed"
+      >
+        Ingresar
+      </button>
+
+      <!-- Loading Spinner -->
+      <div id="loadingSpinner" class="hidden mt-4 text-center">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-400"
+        ></div>
+        <p class="mt-2 text-gray-400 text-sm">Validando...</p>
+      </div>
+    </div>
+
+    <script>
+      let currentCode = "";
+
+      function addDigit(digit) {
+        if (currentCode.length < 4) {
+          currentCode += digit;
+          updateDisplay();
+        }
+      }
+
+      function deleteDigit() {
+        if (currentCode.length > 0) {
+          currentCode = currentCode.slice(0, -1);
+          updateDisplay();
+        }
+      }
+
+      function clearCode() {
+        currentCode = "";
+        updateDisplay();
+        hideMessages();
+      }
+
+      function updateDisplay() {
+        const display = document.getElementById("codeDisplay");
+        let displayValue = currentCode;
+        while (displayValue.length < 4) {
+          displayValue += "-";
+        }
+        display.value = displayValue;
+
+        // Update submit button state
+        const submitBtn = document.getElementById("submitBtn");
+        if (currentCode.length === 4) {
+          submitBtn.disabled = false;
+        } else {
+          submitBtn.disabled = true;
+        }
+      }
+
+      function hideMessages() {
+        document.getElementById("errorMessage").classList.add("hidden");
+        document.getElementById("successMessage").classList.add("hidden");
+      }
+
+      function showError(message) {
+        const errorDiv = document.getElementById("errorMessage");
+        errorDiv.textContent = message;
+        errorDiv.classList.remove("hidden");
+        document.getElementById("successMessage").classList.add("hidden");
+      }
+
+      function showSuccess(message) {
+        const successDiv = document.getElementById("successMessage");
+        successDiv.textContent = message;
+        successDiv.classList.remove("hidden");
+        document.getElementById("errorMessage").classList.add("hidden");
+      }
+
+      async function validateCode() {
+        if (currentCode.length !== 4) {
+          showError("El código debe tener 4 dígitos");
+          return;
+        }
+
+        // Show loading
+        document.getElementById("loadingSpinner").classList.remove("hidden");
+        document.getElementById("submitBtn").disabled = true;
+        hideMessages();
+
+        try {
+          const response = await fetch("/api/validate-code", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ codigo: currentCode }),
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.success) {
+            showSuccess(`Bienvenido, ${data.empleado.nombre}`);
+
+            // If cashier, redirect to cash initialization
+            if (data.requires_caja) {
+              setTimeout(() => {
+                window.location.href = "/inicio-caja";
+              }, 1000);
+            } else {
+              // Redirect to dashboard for other roles
+              setTimeout(() => {
+                window.location.href = "/dashboard";
+              }, 1000);
+            }
+          } else {
+            showError(data.message || "Código no válido");
+            clearCode();
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          showError("Error de conexión. Intente nuevamente.");
+          clearCode();
+        } finally {
+          document.getElementById("loadingSpinner").classList.add("hidden");
+          document.getElementById("submitBtn").disabled = false;
+        }
+      }
+
+      // Initialize display
+      updateDisplay();
+    </script>
+  </body>
+</html>

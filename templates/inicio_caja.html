@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inicio de Caja - Restaurant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-900 min-h-screen flex items-center justify-center">
+    <div
+      class="bg-gray-800 rounded-lg shadow-xl border border-gray-700 p-8 w-full max-w-md"
+    >
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-light text-gray-100 mb-2">Inicio de Caja</h1>
+        <p class="text-gray-400 text-sm">¿Con cuánto dinero inicia la caja?</p>
+      </div>
+
+      <!-- Display Amount -->
+      <div class="mb-6">
+        <div
+          class="bg-gray-900 rounded-lg p-4 text-center border border-gray-700"
+        >
+          <span class="text-2xl text-gray-400 mr-2">$</span>
+          <input
+            type="text"
+            id="amountDisplay"
+            readonly
+            class="text-4xl font-light text-center bg-transparent border-none outline-none w-full text-gray-100"
+            value="0.00"
+          />
+        </div>
+        <div
+          id="errorMessage"
+          class="mt-2 text-red-400 text-sm text-center hidden"
+        ></div>
+        <div
+          id="successMessage"
+          class="mt-2 text-green-400 text-sm text-center hidden"
+        ></div>
+      </div>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-2 mb-6">
+        <button
+          onclick="addDigit('1')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          1
+        </button>
+        <button
+          onclick="addDigit('2')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          2
+        </button>
+        <button
+          onclick="addDigit('3')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          3
+        </button>
+        <button
+          onclick="addDigit('4')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          4
+        </button>
+        <button
+          onclick="addDigit('5')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          5
+        </button>
+        <button
+          onclick="addDigit('6')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          6
+        </button>
+        <button
+          onclick="addDigit('7')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          7
+        </button>
+        <button
+          onclick="addDigit('8')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          8
+        </button>
+        <button
+          onclick="addDigit('9')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          9
+        </button>
+        <button
+          onclick="clearAmount()"
+          class="bg-gray-700 hover:bg-red-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          C
+        </button>
+        <button
+          onclick="addDigit('0')"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          0
+        </button>
+        <button
+          onclick="deleteDigit()"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-4 px-4 rounded border border-gray-600 text-xl transition duration-200"
+        >
+          ⌫
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          onclick="cancel()"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-3 px-4 rounded border border-gray-600 text-lg transition duration-200"
+        >
+          Cancelar
+        </button>
+        <button
+          onclick="confirmAmount()"
+          id="confirmBtn"
+          class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-3 px-4 rounded border border-gray-600 text-lg transition duration-200 disabled:bg-gray-800 disabled:text-gray-600 disabled:border-gray-700 disabled:cursor-not-allowed"
+        >
+          Confirmar
+        </button>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div id="loadingSpinner" class="hidden mt-4 text-center">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-400"
+        ></div>
+        <p class="mt-2 text-gray-400 text-sm">Guardando...</p>
+      </div>
+    </div>
+
+    <script>
+      let currentAmount = "0";
+
+      function formatAmountForDisplay(value) {
+        // Parse to number and format for display with 2 decimal places
+        const num = parseFloat(value) || 0;
+        return num.toFixed(2);
+      }
+
+      function addDigit(digit) {
+        // Clean currentAmount to remove any formatting and get the raw number
+        let rawValue = currentAmount.toString().replace(/[^\d.]/g, "");
+
+        // If current amount is "0" or empty, replace it with the new digit (unless it's a decimal point)
+        if ((rawValue === "0" || rawValue === "") && digit !== ".") {
+          currentAmount = digit;
+        } else {
+          // Prevent multiple decimal points
+          if (digit === "." && rawValue.includes(".")) {
+            return;
+          }
+          // Limit to 2 decimal places
+          if (rawValue.includes(".")) {
+            const parts = rawValue.split(".");
+            if (parts[1] && parts[1].length >= 2) {
+              // Already has 2 decimal places, don't add more
+              return;
+            }
+          }
+          currentAmount = rawValue + digit;
+        }
+        updateDisplay();
+      }
+
+      function deleteDigit() {
+        // Clean currentAmount to get raw value
+        let rawValue = currentAmount.toString().replace(/[^\d.]/g, "");
+        if (rawValue.length > 1) {
+          currentAmount = rawValue.slice(0, -1);
+        } else {
+          currentAmount = "0";
+        }
+        updateDisplay();
+      }
+
+      function clearAmount() {
+        currentAmount = "0";
+        updateDisplay();
+        hideMessages();
+      }
+
+      function updateDisplay() {
+        // Format for display only, keep currentAmount as raw string
+        const displayValue = formatAmountForDisplay(currentAmount);
+        const inputElement = document.getElementById("amountDisplay");
+        if (inputElement) {
+          inputElement.value = displayValue;
+          // Force a re-render by triggering input event
+          inputElement.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
+
+      function hideMessages() {
+        document.getElementById("errorMessage").classList.add("hidden");
+        document.getElementById("successMessage").classList.add("hidden");
+      }
+
+      function showError(message) {
+        const errorDiv = document.getElementById("errorMessage");
+        errorDiv.textContent = message;
+        errorDiv.classList.remove("hidden");
+        document.getElementById("successMessage").classList.add("hidden");
+      }
+
+      function showSuccess(message) {
+        const successDiv = document.getElementById("successMessage");
+        successDiv.textContent = message;
+        successDiv.classList.remove("hidden");
+        document.getElementById("errorMessage").classList.add("hidden");
+      }
+
+      function cancel() {
+        if (confirm("¿Desea cancelar el inicio de caja?")) {
+          window.location.href = "/";
+        }
+      }
+
+      async function confirmAmount() {
+        const amount = parseFloat(currentAmount);
+
+        if (amount < 0) {
+          showError("El monto debe ser mayor o igual a 0");
+          return;
+        }
+
+        // Show loading
+        document.getElementById("loadingSpinner").classList.remove("hidden");
+        document.getElementById("confirmBtn").disabled = true;
+        hideMessages();
+
+        try {
+          const response = await fetch("/api/init-caja", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ amount: amount }),
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.success) {
+            showSuccess(`Caja inicializada con $${amount.toFixed(2)}`);
+
+            // Redirect to products page after successful initialization
+            setTimeout(() => {
+              window.location.href = "/productos";
+            }, 1500);
+          } else {
+            showError(data.message || "Error al inicializar la caja");
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          showError("Error de conexión. Intente nuevamente.");
+        } finally {
+          document.getElementById("loadingSpinner").classList.add("hidden");
+          document.getElementById("confirmBtn").disabled = false;
+        }
+      }
+
+      // Initialize display
+      updateDisplay();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Restaurant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-900 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+      <div class="bg-gray-800 rounded-lg shadow-xl border border-gray-700 p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h1 class="text-3xl font-light text-gray-100">Dashboard</h1>
+          <button
+            onclick="logout()"
+            class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-2 px-4 rounded border border-gray-600 transition duration-200"
+          >
+            Cerrar Sesión
+          </button>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-700 rounded p-4 mb-6">
+          <p class="text-gray-300">
+            <span class="font-light text-gray-400">Bienvenido:</span>
+            <span id="empleadoNombre" class="ml-2"
+              >{% if empleado_nombre %}{{ empleado_nombre }}{% else
+              %}Cargando...{% endif %}</span
+            >
+          </p>
+          <p class="text-gray-300 mt-2">
+            <span class="font-light text-gray-400">Rol:</span>
+            <span id="empleadoRol" class="ml-2"
+              >{% if empleado_rol %}{{ empleado_rol }}{% else %}Cargando...{%
+              endif %}</span
+            >
+          </p>
+        </div>
+
+        <div class="mt-8">
+          <h2 class="text-2xl font-light text-gray-100 mb-4">
+            Sistema de Restaurante
+          </h2>
+          <p class="text-gray-400">
+            Aquí puedes agregar más funcionalidades según el rol del empleado.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Load employee data from session via API
+      async function loadEmployeeData() {
+        try {
+          // Since we're using Flask sessions, the data is available server-side
+          // We'll need to pass it through the template or create an API endpoint
+          // For now, we'll fetch from session storage or get it from the page
+          const response = await fetch("/api/current-user");
+          if (response.ok) {
+            const data = await response.json();
+            if (data.success) {
+              document.getElementById("empleadoNombre").textContent =
+                data.empleado.nombre;
+              document.getElementById("empleadoRol").textContent =
+                data.empleado.rol;
+            }
+          }
+        } catch (error) {
+          console.error("Error loading employee data:", error);
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", loadEmployeeData);
+
+      function logout() {
+        if (confirm("¿Desea cerrar sesión?")) {
+          // Clear session
+          fetch("/api/logout", { method: "POST" })
+            .then(() => {
+              window.location.href = "/";
+            })
+            .catch(() => {
+              window.location.href = "/";
+            });
+        }
+      }
+    </script>
+  </body>
+</html>
