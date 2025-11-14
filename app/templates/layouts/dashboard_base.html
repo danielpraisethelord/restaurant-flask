@@ -1,0 +1,9 @@
+{% extends "base.html" %} {% block body_class %}bg-gray-900 min-h-screen{%
+endblock %} {% block navbar %} {% include "partials/_navbar.html" %} {% endblock
+%} {% block content %}
+<div class="container mx-auto px-4 py-6">
+  {% block dashboard_content %}
+  <!-- Contenido específico del dashboard -->
+  {% endblock %}
+</div>
+{% endblock %}

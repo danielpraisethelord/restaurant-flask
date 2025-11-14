@@ -90,10 +90,13 @@ function displayProducts(productos) {
           }">
             <div class="relative">
               <img
-                src="${producto.img || "https://via.placeholder.com/300"}"
+                src="${
+                  producto.img ||
+                  "https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg"
+                }"
                 alt="${producto.nombre}"
                 class="w-full h-48 object-cover"
-                onerror="this.src='https://via.placeholder.com/300'"
+                onerror="this.src='https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'"
               />
               <span class="absolute top-2 right-2 px-2 py-1 text-xs font-semibold rounded-full ${
                 producto.status === "disponible"
@@ -140,10 +143,10 @@ function displayProducts(productos) {
           }">
             <td class="px-6 py-4 whitespace-nowrap">
               <img
-                src="${producto.img || "https://via.placeholder.com/100"}"
+                src="${producto.img || "https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg"}"
                 alt="${producto.nombre}"
                 class="h-16 w-16 object-cover rounded-lg"
-                onerror="this.src='https://via.placeholder.com/100'"
+                onerror="this.src='https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'"
               />
             </td>
             <td class="px-6 py-4 whitespace-nowrap">

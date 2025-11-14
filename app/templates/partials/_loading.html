@@ -1,0 +1,10 @@
+{# Indicador de carga genérico Variables esperadas: - loading_text (opcional):
+Texto a mostrar, por defecto "Cargando..." #}
+<div class="p-8 text-center">
+  <div
+    class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400"
+  ></div>
+  <p class="mt-2 text-gray-400">
+    {% if loading_text %}{{ loading_text }}{% else %}Cargando...{% endif %}
+  </p>
+</div>

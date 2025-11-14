@@ -1,11 +1,6 @@
-from database import db
+from app.database import db
 import enum
-
-
-class RolEnum(enum.Enum):
-    GERENTE = "gerente"
-    CAJERO = "cajero"
-    ADMINISTRADOR = "administrador"
+from .base import BaseModel
 
 
 class StatusEnum(enum.Enum):
@@ -13,33 +8,9 @@ class StatusEnum(enum.Enum):
     FUERA_DE_SERVICIO = "fuera de servicio"
 
 
-class Empleado(db.Model):
-    __tablename__ = "empleado"
-
-    id = db.Column(db.Integer, primary_key=True)
-    nombre = db.Column(db.String(100), nullable=False)
-    rol = db.Column(
-        db.Enum(RolEnum, values_callable=lambda obj: [e.value for e in obj]),
-        nullable=False,
-    )
-    codigo = db.Column(db.String(4), unique=True, nullable=False)
-
-    def __repr__(self):
-        return f"<Empleado {self.nombre}>"
-
-    def to_dict(self):
-        return {
-            "id": self.id,
-            "nombre": self.nombre,
-            "rol": self.rol.value,
-            "codigo": self.codigo,
-        }
-
-
-class Producto(db.Model):
+class Producto(BaseModel):
     __tablename__ = "producto"
 
-    id = db.Column(db.Integer, primary_key=True)
     categoria = db.Column(db.String(100), nullable=False)
     nombre = db.Column(db.String(200), nullable=False)
     costo = db.Column(db.Numeric(10, 2), nullable=False)

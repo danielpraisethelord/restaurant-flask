@@ -73,7 +73,11 @@ endblock %} {% block content %}
 
 {% include "_modal_pago.html" %} {% include "_modal_cierre_caja.html" %} {%
 endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/productos_cajero.js') }}"></script>
+<script src="{{ url_for('static', filename='js/apiClient.js') }}"></script>
+<script src="{{ url_for('static', filename='js/productos.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ordenes.js') }}"></script>
+<script src="{{ url_for('static', filename='js/caja.js') }}"></script>
+<script src="{{ url_for('static', filename='js/productos_cajero_refactored.js') }}"></script>
 <script>
   // Tabs logic
   document.addEventListener("DOMContentLoaded", function () {

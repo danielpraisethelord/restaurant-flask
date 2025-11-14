@@ -1,0 +1,8 @@
+{# Estado vacío genérico Variables esperadas: - empty_text (opcional): Texto a
+mostrar, por defecto "No se encontraron resultados" #}
+<div class="p-8 text-center">
+  <p class="text-gray-500 text-lg">
+    {% if empty_text %}{{ empty_text }}{% else %}No se encontraron resultados{%
+    endif %}
+  </p>
+</div>

@@ -231,7 +231,14 @@
               }, 1000);
             }
           } else {
-            showError(data.message || "Código no válido");
+            // Mostrar el error detallado si existe
+            if (data.error) {
+              console.error("Error del servidor:", data.error);
+              console.error("Trace:", data.trace);
+              showError(`Error: ${data.error}`);
+            } else {
+              showError(data.message || "Código no válido");
+            }
             clearCode();
           }
         } catch (error) {

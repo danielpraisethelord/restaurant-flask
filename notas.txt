@@ -1,0 +1,65 @@
+En el dashboard del cajero, en la sección de Órdenes guardadas filtrar por fecha o mejor por cada vez que inicia el pin o sesión
+Ya que aparecen las viejas
+
+Validar que el dinero en caja tenga logica con los cambios a dar, el nuevo dinero en caja por cada compra etc
+
+
+
+
+
+
+Para backend (entidades, repositorios, servicios, endpoints):
+Nueva entidad completa:
+
+Necesito una entidad llamada NombreEntidad. Crea el modelo, el repository, el service y los endpoints API siguiendo la arquitectura actual.
+
+Solo modelo y repository:
+
+Agrega el modelo y repository para NombreEntidad con los campos: campo1, campo2, etc.
+
+Agregar lógica de negocio:
+
+Implementa en el service de NombreEntidad la lógica para [describir la lógica].
+
+Nuevo endpoint:
+
+Crea un endpoint en el blueprint de NombreEntidad para [acción], usando validación con Marshmallow.
+
+Validación:
+
+Agrega un schema Marshmallow para NombreEntidad y úsalo en el endpoint correspondiente.
+
+Para frontend (templates, JS, componentes):
+Nueva vista/componentes:
+
+Genera el template y los parciales/componentes para la vista NombreVista, siguiendo la estructura de layouts y partials.
+
+Agregar funcionalidad JS:
+
+Agrega un módulo JS para manejar [funcionalidad] y conéctalo al APIClient.
+
+Refactorizar a componentes:
+
+Refactoriza la vista NombreVista para usar componentes parciales reutilizables.
+
+Integrar con backend:
+
+Integra la vista NombreVista con el endpoint /api/loquesea usando el APIClient.
+
+Para mejoras generales:
+Documentación:
+
+Actualiza la documentación para reflejar los cambios en [módulo/feature].
+
+Testing:
+
+Genera pruebas unitarias para el service/repository de NombreEntidad.
+
+Checklist de arquitectura:
+
+Haz un checklist de arquitectura para asegurar que todo cumple con las buenas prácticas.
+
+Ejemplo de prompt completo:
+Necesito una entidad llamada Reserva. Crea el modelo, repository, service, schema Marshmallow y los endpoints CRUD en el blueprint. Además, genera el template y los componentes parciales para la vista de reservas, y el módulo JS para integrarlo con el APIClient.
+
+¡Solo dime lo que necesitas y lo genero siguiendo la arquitectura y buenas prácticas que ya tienes!

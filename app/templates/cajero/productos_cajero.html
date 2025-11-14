@@ -1,0 +1,102 @@
+{% extends "layouts/dashboard_base.html" %} {% block title %}Dashboard Cajero -
+Restaurant{% endblock %} {% block navbar %}
+<div class="bg-gray-800 shadow-md border-b border-gray-700">
+  <div class="container mx-auto px-4 py-4">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-100">Dashboard Cajero</h1>
+        {% if empleado_nombre %}
+        <p class="text-gray-400 text-sm">Bienvenido: {{ empleado_nombre }}</p>
+        {% endif %}
+      </div>
+      <div>
+        <button
+          onclick="logout()"
+          class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition duration-200"
+        >
+          Cerrar Sesión
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block dashboard_content %}
+<!-- Tabs -->
+<div class="mb-6 border-b border-gray-700">
+  <nav class="flex space-x-4" aria-label="Tabs">
+    <button
+      class="tab-btn px-3 py-2 font-medium text-gray-300 hover:text-white border-b-2 border-transparent hover:border-blue-500 focus:outline-none"
+      data-tab="productos"
+      id="tab-productos"
+    >
+      Productos
+    </button>
+    <button
+      class="tab-btn px-3 py-2 font-medium text-gray-300 hover:text-white border-b-2 border-transparent hover:border-blue-500 focus:outline-none"
+      data-tab="orden-actual"
+      id="tab-orden-actual"
+    >
+      Orden actual
+    </button>
+    <button
+      class="tab-btn px-3 py-2 font-medium text-gray-300 hover:text-white border-b-2 border-transparent hover:border-blue-500 focus:outline-none"
+      data-tab="ordenes-guardadas"
+      id="tab-ordenes-guardadas"
+    >
+      Órdenes guardadas
+    </button>
+    <button
+      class="tab-btn px-3 py-2 font-medium text-gray-300 hover:text-white border-b-2 border-transparent hover:border-blue-500 focus:outline-none"
+      data-tab="tabla-productos"
+      id="tab-tabla-productos"
+    >
+      Vista tabla
+    </button>
+  </nav>
+</div>
+
+<!-- Tab Contents -->
+<div id="tab-content-productos" class="tab-content">
+  {% include "partials/_filtros_productos.html" %} {% include
+  "partials/_productos_grid.html" %}
+</div>
+<div id="tab-content-orden-actual" class="tab-content hidden">
+  {% include "partials/_orden_actual.html" %}
+</div>
+<div id="tab-content-ordenes-guardadas" class="tab-content hidden">
+  {% include "partials/_ordenes_guardadas.html" %}
+</div>
+<div id="tab-content-tabla-productos" class="tab-content hidden">
+  {% include "partials/_productos_tabla.html" %}
+</div>
+
+<!-- Modals -->
+{% include "partials/_modal_pago.html" %} {% include
+"partials/_modal_cierre_caja.html" %} {% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/apiClient.js') }}"></script>
+<script src="{{ url_for('static', filename='js/productos.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ordenes.js') }}"></script>
+<script src="{{ url_for('static', filename='js/caja.js') }}"></script>
+<script src="{{ url_for('static', filename='js/productos_cajero_refactored.js') }}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const tabs = document.querySelectorAll(".tab-btn");
+    const contents = document.querySelectorAll(".tab-content");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", function () {
+        tabs.forEach((t) =>
+          t.classList.remove("border-blue-500", "text-white")
+        );
+        contents.forEach((c) => c.classList.add("hidden"));
+        tab.classList.add("border-blue-500", "text-white");
+        document
+          .getElementById("tab-content-" + tab.dataset.tab)
+          .classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("tab-productos").click();
+  });
+</script>
+{% endblock %}
