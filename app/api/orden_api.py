@@ -29,7 +29,9 @@ def listar_ordenes():
 def pagar_orden(idx):
     data = request.get_json()
     pago = float(data.get("pago", 0))
-    response, status = orden_service.pagar_orden(idx, pago)
+    cliente_id = data.get("cliente_id", None)
+    puntos_a_usar = int(data.get("puntos_a_usar", 0))
+    response, status = orden_service.pagar_orden(idx, pago, cliente_id, puntos_a_usar)
     return jsonify(response), status
 
 

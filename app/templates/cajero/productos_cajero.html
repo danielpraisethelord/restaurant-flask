@@ -9,7 +9,14 @@ Restaurant{% endblock %} {% block navbar %}
         <p class="text-gray-400 text-sm">Bienvenido: {{ empleado_nombre }}</p>
         {% endif %}
       </div>
-      <div>
+      <div class="flex items-center gap-4">
+        <!-- Indicador de efectivo en caja -->
+        <div class="bg-gray-700 px-4 py-2 rounded-lg border border-gray-600">
+          <p class="text-xs text-gray-400 mb-1">Efectivo en caja</p>
+          <p class="text-lg font-bold text-green-400" id="cajaActualDisplay">
+            $0.00
+          </p>
+        </div>
         <button
           onclick="logout()"
           class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition duration-200"
@@ -72,11 +79,13 @@ Restaurant{% endblock %} {% block navbar %}
 
 <!-- Modals -->
 {% include "partials/_modal_pago.html" %} {% include
-"partials/_modal_cierre_caja.html" %} {% endblock %} {% block scripts %}
+"partials/_modal_cierre_caja.html" %} {% include "partials/_modal_cliente.html"
+%} {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/apiClient.js') }}"></script>
 <script src="{{ url_for('static', filename='js/productos.js') }}"></script>
 <script src="{{ url_for('static', filename='js/ordenes.js') }}"></script>
 <script src="{{ url_for('static', filename='js/caja.js') }}"></script>
+<script src="{{ url_for('static', filename='js/clientes_module.js') }}"></script>
 <script src="{{ url_for('static', filename='js/productos_cajero_refactored.js') }}"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {

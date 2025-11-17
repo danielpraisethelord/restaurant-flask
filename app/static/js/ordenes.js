@@ -94,7 +94,11 @@ class OrdenesModule {
    * Guarda la orden en el backend
    */
   async saveOrder() {
-    const productos = Object.values(this.currentOrder);
+    const productos = Object.values(this.currentOrder).map((p) => ({
+      producto_id: p.id,
+      cantidad: p.cantidad,
+      precio_unitario: p.precio,
+    }));
     if (productos.length === 0) return;
 
     try {
@@ -138,17 +142,20 @@ class OrdenesModule {
     }
   }
 
-  /**
-   * Renderiza una tarjeta de orden
-   */
   renderOrdenCard(orden, idx) {
     let total = 0;
     const productosHtml = orden.productos
       .map((p) => {
-        const subtotal = p.precio * p.cantidad;
+        // Buscar el producto por id para obtener el nombre
+        const productoInfo = this.productosModule.getProductById
+          ? this.productosModule.getProductById(p.producto_id)
+          : null;
+        const nombre = productoInfo ? productoInfo.nombre : "Producto";
+        const precio = p.precio_unitario ?? p.precio ?? 0;
+        const subtotal = precio * p.cantidad;
         total += subtotal;
         return `<li class="flex justify-between text-gray-100 text-sm">
-          <span>${p.nombre} x${p.cantidad}</span>
+          <span>${nombre} x${p.cantidad}</span>
           <span>$${subtotal.toFixed(2)}</span>
         </li>`;
       })
@@ -174,22 +181,79 @@ class OrdenesModule {
    * Abre el modal de pago
    */
   abrirModalPago(idx) {
-    this.ordenSeleccionadaIdx = idx;
     const orden = this.orders[idx];
+    this.ordenSeleccionadaIdx = idx;
     this.totalPagar = orden.productos.reduce(
       (acc, p) => acc + p.precio * p.cantidad,
       0
     );
 
     const modalTotal = document.getElementById("modalTotal");
+    const modalTotalOriginal = document.getElementById("modalTotalOriginal");
     const modalConCuanto = document.getElementById("modalConCuanto");
     const modalCambio = document.getElementById("modalCambio");
     const modalPago = document.getElementById("modalPago");
 
+    // Configurar totales
     if (modalTotal) modalTotal.textContent = this.totalPagar.toFixed(2);
+    if (modalTotalOriginal)
+      modalTotalOriginal.textContent = this.totalPagar.toFixed(2);
     if (modalConCuanto) modalConCuanto.value = "";
     if (modalCambio) modalCambio.textContent = "0.00";
+
+    // Configurar sección de puntos si hay cliente seleccionado
+    const seccionPuntos = document.getElementById("seccionPuntos");
+    const inputPuntosAUsar = document.getElementById("inputPuntosAUsar");
+    const puntosDisponibles = document.getElementById("puntosDisponibles");
+    const descuentoPuntos = document.getElementById("descuentoPuntos");
+
+    if (window.clientesModule && window.clientesModule.clienteSeleccionado) {
+      const cliente = window.clientesModule.clienteSeleccionado;
+      const puntosMax = Math.min(
+        cliente.puntos || 0,
+        Math.floor(this.totalPagar)
+      );
+
+      if (seccionPuntos) seccionPuntos.classList.remove("hidden");
+      if (puntosDisponibles)
+        puntosDisponibles.textContent = cliente.puntos || 0;
+      if (inputPuntosAUsar) {
+        inputPuntosAUsar.value = 0;
+        inputPuntosAUsar.max = puntosMax;
+      }
+      if (descuentoPuntos) descuentoPuntos.textContent = "0.00";
+
+      // Event listener para actualizar descuento en tiempo real
+      if (inputPuntosAUsar) {
+        inputPuntosAUsar.oninput = () => this.actualizarDescuentoPuntos();
+      }
+    } else {
+      if (seccionPuntos) seccionPuntos.classList.add("hidden");
+    }
+
     if (modalPago) modalPago.classList.remove("hidden");
+  }
+
+  /**
+   * Actualiza el descuento de puntos en tiempo real
+   */
+  actualizarDescuentoPuntos() {
+    const inputPuntosAUsar = document.getElementById("inputPuntosAUsar");
+    const descuentoPuntos = document.getElementById("descuentoPuntos");
+    const modalTotal = document.getElementById("modalTotal");
+    const modalTotalOriginal = document.getElementById("modalTotalOriginal");
+
+    const puntosAUsar = parseInt(inputPuntosAUsar?.value || 0);
+    const descuento = puntosAUsar * 1.0; // 1 punto = $1
+    const totalConDescuento = Math.max(0, this.totalPagar - descuento);
+
+    if (descuentoPuntos) descuentoPuntos.textContent = descuento.toFixed(2);
+    if (modalTotal) modalTotal.textContent = totalConDescuento.toFixed(2);
+    if (modalTotalOriginal)
+      modalTotalOriginal.textContent = this.totalPagar.toFixed(2);
+
+    // Actualizar cambio también
+    this.calcularCambio(totalConDescuento);
   }
 
   /**
@@ -206,23 +270,66 @@ class OrdenesModule {
    */
   async confirmarPago() {
     const modalConCuanto = document.getElementById("modalConCuanto");
+    const inputPuntosAUsar = document.getElementById("inputPuntosAUsar");
     const pago = parseFloat(modalConCuanto?.value || 0);
+    const puntosAUsar = parseInt(inputPuntosAUsar?.value || 0);
 
-    if (pago < this.totalPagar) {
-      alert("El pago es insuficiente.");
+    // Calcular total con descuento
+    const descuento = puntosAUsar * 1.0;
+    const totalConDescuento = Math.max(0, this.totalPagar - descuento);
+
+    if (pago < totalConDescuento) {
+      alert(
+        `El pago es insuficiente. Debe pagar al menos $${totalConDescuento.toFixed(
+          2
+        )}`
+      );
       return;
     }
 
+    // Obtener el ID del cliente seleccionado si existe
+    const cliente_id = window.clientesModule
+      ? window.clientesModule.obtenerClienteIdSeleccionado()
+      : null;
+
     try {
-      const data = await this.api.pagarOrden(this.ordenSeleccionadaIdx, pago);
+      const data = await this.api.pagarOrden(
+        this.ordenSeleccionadaIdx,
+        pago,
+        cliente_id,
+        puntosAUsar
+      );
       if (data.success) {
         this.cerrarModalPago();
         await this.loadOrders();
-        alert(
-          `Pago realizado correctamente. Cambio: $${(
-            pago - this.totalPagar
-          ).toFixed(2)}`
-        );
+
+        // Actualizar el display de caja después del pago
+        if (window.updateCajaDisplay) {
+          await window.updateCajaDisplay();
+        }
+
+        // Limpiar cliente seleccionado después del pago
+        if (window.clientesModule) {
+          window.clientesModule.limpiarClienteSeleccionado();
+        }
+
+        // Mostrar mensaje con información de puntos
+        let mensaje = `Pago realizado correctamente. Cambio: $${data.cambio.toFixed(
+          2
+        )}`;
+
+        if (cliente_id) {
+          if (data.puntos_usados > 0) {
+            mensaje += `\n\n✓ Puntos usados: ${
+              data.puntos_usados
+            } (-$${data.descuento_aplicado.toFixed(2)})`;
+          }
+          if (data.puntos_ganados > 0) {
+            mensaje += `\n✓ Puntos ganados: ${data.puntos_ganados}`;
+          }
+        }
+
+        alert(mensaje);
       } else {
         alert(data.message || "Error al procesar el pago");
       }
@@ -234,11 +341,15 @@ class OrdenesModule {
   /**
    * Calcula el cambio en tiempo real
    */
-  calcularCambio() {
+  calcularCambio(totalConDescuento = null) {
     const modalConCuanto = document.getElementById("modalConCuanto");
     const modalCambio = document.getElementById("modalCambio");
     const pago = parseFloat(modalConCuanto?.value || 0);
-    const cambio = pago - this.totalPagar;
+
+    // Si no se proporciona total con descuento, usar el total original
+    const total =
+      totalConDescuento !== null ? totalConDescuento : this.totalPagar;
+    const cambio = pago - total;
 
     if (modalCambio) {
       modalCambio.textContent = cambio >= 0 ? cambio.toFixed(2) : "0.00";

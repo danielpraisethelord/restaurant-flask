@@ -1,0 +1,177 @@
+<!-- Modal para Buscar/Agregar Cliente (Tailwind, modo oscuro) -->
+<div
+  id="modalCliente"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 hidden"
+>
+  <div
+    class="bg-gray-900 rounded-lg shadow-lg w-full max-w-lg p-0 relative border border-gray-700"
+  >
+    <!-- Header -->
+    <div
+      class="flex items-center justify-between px-6 py-4 border-b border-gray-700"
+    >
+      <h5 class="text-lg font-bold flex items-center gap-2 text-gray-100">
+        <svg
+          class="w-5 h-5 text-blue-400"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7"
+          ></path>
+        </svg>
+        Buscar o Crear Cliente
+      </h5>
+      <button
+        id="btnCerrarModalCliente"
+        class="text-gray-400 hover:text-red-400 text-2xl font-bold"
+        onclick="clientesModule.ocultarModalCliente()"
+      >
+        &times;
+      </button>
+    </div>
+    <!-- Tabs -->
+    <div class="px-6 pt-4">
+      <div class="flex border-b border-gray-700 mb-4" id="clienteTabs">
+        <button
+          id="tab-buscar"
+          class="py-2 px-4 text-blue-400 border-b-2 border-blue-400 font-semibold focus:outline-none"
+          onclick="mostrarTabCliente('buscar')"
+        >
+          Buscar Cliente
+        </button>
+        <button
+          id="tab-nuevo"
+          class="py-2 px-4 text-gray-400 hover:text-blue-400 border-b-2 border-transparent font-semibold focus:outline-none"
+          onclick="mostrarTabCliente('nuevo')"
+        >
+          Nuevo Cliente
+        </button>
+      </div>
+    </div>
+    <!-- Tab Contents -->
+    <div class="px-6 pb-6">
+      <!-- Buscar Cliente -->
+      <div id="tab-content-buscar" class="">
+        <label
+          for="busquedaCliente"
+          class="block text-sm font-medium text-gray-300 mb-1"
+          >Buscar por nombre, correo o teléfono</label
+        >
+        <input
+          type="text"
+          id="busquedaCliente"
+          class="w-full border border-gray-700 bg-gray-800 text-gray-100 rounded px-3 py-2 mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          placeholder="Escribe para buscar..."
+        />
+        <div
+          id="resultadosBusquedaClientes"
+          class="mt-3 max-h-64 overflow-y-auto"
+        >
+          <p class="text-gray-500">
+            Escribe al menos 2 caracteres para buscar...
+          </p>
+        </div>
+      </div>
+      <!-- Nuevo Cliente -->
+      <div id="tab-content-nuevo" class="hidden">
+        <form id="formNuevoCliente">
+          <div class="mb-3">
+            <label
+              for="nombreCliente"
+              class="block text-sm font-medium text-gray-300 mb-1"
+            >
+              Nombre Completo <span class="text-red-400">*</span>
+            </label>
+            <input
+              type="text"
+              id="nombreCliente"
+              name="nombre"
+              required
+              class="w-full border border-gray-700 bg-gray-800 text-gray-100 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              placeholder="Ej: Juan Pérez"
+            />
+          </div>
+          <div class="mb-3">
+            <label
+              for="correoCliente"
+              class="block text-sm font-medium text-gray-300 mb-1"
+              >Correo Electrónico</label
+            >
+            <input
+              type="email"
+              id="correoCliente"
+              name="correo"
+              class="w-full border border-gray-700 bg-gray-800 text-gray-100 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              placeholder="ejemplo@correo.com"
+            />
+            <small class="text-gray-500">Opcional</small>
+          </div>
+          <div class="mb-3">
+            <label
+              for="telefonoCliente"
+              class="block text-sm font-medium text-gray-300 mb-1"
+              >Teléfono</label
+            >
+            <input
+              type="tel"
+              id="telefonoCliente"
+              name="telefono"
+              class="w-full border border-gray-700 bg-gray-800 text-gray-100 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              placeholder="1234567890"
+            />
+            <small class="text-gray-500">Opcional</small>
+          </div>
+          <div>
+            <button
+              type="submit"
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded font-semibold"
+            >
+              <i class="fas fa-save"></i> Crear Cliente
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tabs para el modal de cliente (Tailwind)
+  function mostrarTabCliente(tab) {
+    document
+      .getElementById("tab-content-buscar")
+      .classList.toggle("hidden", tab !== "buscar");
+    document
+      .getElementById("tab-content-nuevo")
+      .classList.toggle("hidden", tab !== "nuevo");
+    document
+      .getElementById("tab-buscar")
+      .classList.toggle("text-blue-400", tab === "buscar");
+    document
+      .getElementById("tab-buscar")
+      .classList.toggle("border-blue-400", tab === "buscar");
+    document
+      .getElementById("tab-buscar")
+      .classList.toggle("text-gray-400", tab !== "buscar");
+    document
+      .getElementById("tab-buscar")
+      .classList.toggle("border-transparent", tab !== "buscar");
+    document
+      .getElementById("tab-nuevo")
+      .classList.toggle("text-blue-400", tab === "nuevo");
+    document
+      .getElementById("tab-nuevo")
+      .classList.toggle("border-blue-400", tab === "nuevo");
+    document
+      .getElementById("tab-nuevo")
+      .classList.toggle("text-gray-400", tab !== "nuevo");
+    document
+      .getElementById("tab-nuevo")
+      .classList.toggle("border-transparent", tab !== "nuevo");
+  }
+</script>

@@ -10,3 +10,9 @@ def init_caja():
     data = request.get_json()
     response, status = caja_service.init_caja(data.get("amount", 0))
     return jsonify(response), status
+
+
+@caja_bp.route("/caja-actual", methods=["GET"])
+def get_caja_actual():
+    response, status = caja_service.get_caja_actual()
+    return jsonify(response), status

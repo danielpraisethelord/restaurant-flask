@@ -6,9 +6,39 @@
     class="bg-gray-800 rounded-lg p-6 w-full max-w-sm border border-gray-700"
   >
     <h3 class="text-lg font-semibold text-gray-100 mb-4">Pago en efectivo</h3>
-    <div class="mb-2 text-gray-200">
+
+    <!-- Sección de Puntos (solo visible si hay cliente) -->
+    <div
+      id="seccionPuntos"
+      class="hidden mb-4 p-3 bg-gray-900 rounded border border-gray-700"
+    >
+      <div class="text-sm text-gray-300 mb-2">
+        Puntos disponibles:
+        <span id="puntosDisponibles" class="font-bold text-green-400">0</span>
+      </div>
+      <label class="block text-gray-300 text-sm mb-1"
+        >Puntos a usar (1 punto = $1):</label
+      >
+      <input
+        id="inputPuntosAUsar"
+        type="number"
+        min="0"
+        value="0"
+        class="w-full px-3 py-2 rounded bg-gray-800 border border-gray-600 text-gray-100 mb-2"
+      />
+      <div class="text-sm text-yellow-400">
+        Descuento: -$<span id="descuentoPuntos">0.00</span>
+      </div>
+    </div>
+
+    <!-- Total original y con descuento -->
+    <div class="mb-2 text-gray-400 text-sm">
+      Total original: $<span id="modalTotalOriginal"></span>
+    </div>
+    <div class="mb-3 text-gray-100 text-lg font-semibold">
       Total a pagar: $<span id="modalTotal"></span>
     </div>
+
     <label class="block text-gray-300 mb-1">¿Con cuánto paga?</label>
     <input
       id="modalConCuanto"

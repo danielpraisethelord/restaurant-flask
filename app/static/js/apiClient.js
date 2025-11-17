@@ -107,6 +107,10 @@ class APIClient {
     return this.post("/init-caja", { amount });
   }
 
+  async getCajaActual() {
+    return this.get("/caja-actual");
+  }
+
   // --- Órdenes ---
   async createOrden(productos) {
     return this.post("/ordenes", { productos });
@@ -116,8 +120,25 @@ class APIClient {
     return this.get("/ordenes");
   }
 
-  async pagarOrden(idx, pago) {
-    return this.post(`/ordenes/${idx}/pagar`, { pago });
+  async pagarOrden(idx, pago, cliente_id = null, puntos_a_usar = 0) {
+    console.log(
+      "APIClient pagarOrden called with idx:",
+      idx,
+      "pago:",
+      pago,
+      "cliente_id:",
+      cliente_id,
+      "puntos_a_usar:",
+      puntos_a_usar
+    );
+    const payload = { pago };
+    if (cliente_id) {
+      payload.cliente_id = cliente_id;
+    }
+    if (puntos_a_usar > 0) {
+      payload.puntos_a_usar = puntos_a_usar;
+    }
+    return this.post(`/ordenes/${idx}/pagar`, payload);
   }
 
   // --- Cierre de caja ---
@@ -131,6 +152,24 @@ class APIClient {
       monto_final: montoFinal,
       ordenes: ordenes,
     });
+  }
+
+  // --- Clientes ---
+  async getClientes(buscar = "") {
+    const params = buscar ? `?buscar=${encodeURIComponent(buscar)}` : "";
+    return this.get(`/clientes${params}`);
+  }
+
+  async getCliente(id) {
+    return this.get(`/clientes/${id}`);
+  }
+
+  async createCliente(datos) {
+    return this.post("/clientes", datos);
+  }
+
+  async updateCliente(id, datos) {
+    return this.put(`/clientes/${id}`, datos);
   }
 }
 

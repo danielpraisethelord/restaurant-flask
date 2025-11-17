@@ -143,7 +143,10 @@ function displayProducts(productos) {
           }">
             <td class="px-6 py-4 whitespace-nowrap">
               <img
-                src="${producto.img || "https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg"}"
+                src="${
+                  producto.img ||
+                  "https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg"
+                }"
                 alt="${producto.nombre}"
                 class="h-16 w-16 object-cover rounded-lg"
                 onerror="this.src='https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'"
@@ -256,7 +259,12 @@ function removeFromOrder(productId) {
 
 // Guardar la orden en el backend
 async function saveOrder() {
-  const productos = Object.values(currentOrder);
+  // Transforma los productos para que coincidan con el schema de Marshmallow
+  const productos = Object.values(currentOrder).map((p) => ({
+    producto_id: p.id,
+    cantidad: p.cantidad,
+    precio_unitario: p.precio,
+  }));
   if (productos.length === 0) return;
   const res = await fetch("/api/ordenes", {
     method: "POST",
@@ -290,10 +298,16 @@ async function loadOrders() {
       let total = 0;
       const productosHtml = orden.productos
         .map((p) => {
-          const subtotal = p.precio * p.cantidad;
+          // Buscar el producto por id para obtener el nombre
+          const productoInfo = allProducts.find(
+            (prod) => prod.id === p.producto_id
+          );
+          const nombre = productoInfo ? productoInfo.nombre : "Producto";
+          const precio = p.precio_unitario ?? p.precio ?? 0;
+          const subtotal = precio * p.cantidad;
           total += subtotal;
           return `<li class="flex justify-between text-gray-100 text-sm">
-                    <span>${p.nombre} x${p.cantidad}</span>
+                    <span>${nombre} x${p.cantidad}</span>
                     <span>$${subtotal.toFixed(2)}</span>
                   </li>`;
         })
@@ -369,10 +383,10 @@ function pagarOrden(idx) {
   document.getElementById("modalPago").classList.remove("hidden");
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  loadCategories();
-  loadProducts();
-  loadOrders();
+window.addEventListener("DOMContentLoaded", async () => {
+  await loadCategories();
+  await loadProducts();
+  await loadOrders();
 
   // Solo agrega el eventListener si el input existe
   const inputConCuanto = document.getElementById("modalConCuanto");

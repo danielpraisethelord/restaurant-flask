@@ -12,6 +12,10 @@ class Orden(db.Model, BaseModel):
     cambio = db.Column(db.Float, nullable=False)
     empleado = db.Column(db.String(100), nullable=False)
     fecha = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    cierre_caja_id = db.Column(
+        db.Integer, db.ForeignKey("cierre_caja.id"), nullable=True
+    )
+    cliente_id = db.Column(db.Integer, db.ForeignKey("cliente.id"), nullable=True)
     productos = db.relationship(
         "OrdenProducto", back_populates="orden", cascade="all, delete-orphan"
     )
@@ -24,6 +28,8 @@ class Orden(db.Model, BaseModel):
             "cambio": self.cambio,
             "empleado": self.empleado,
             "fecha": self.fecha.isoformat() if self.fecha else None,
+            "cierre_caja_id": self.cierre_caja_id,
+            "cliente_id": self.cliente_id,
             "productos": [p.to_dict() for p in self.productos],
         }
 
