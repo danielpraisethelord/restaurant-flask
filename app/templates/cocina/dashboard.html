@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard de Cocina{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-900 text-gray-100">
+    <!-- Header -->
+    <div class="bg-gray-800 border-b border-gray-700 p-6">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <h1 class="text-3xl font-bold text-white">🍳 Dashboard de Cocina</h1>
+                <span id="contador-ordenes" class="bg-red-600 text-white px-4 py-2 rounded-full font-bold text-lg">
+                    0 pendientes
+                </span>
+            </div>
+            <button
+                onclick="window.location.href='/dashboard'"
+                class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition"
+            >
+                ← Volver
+            </button>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-6">
+        <!-- Estado de Conexión -->
+        <div id="conexion-estado" class="mb-4 p-3 bg-gray-800 rounded-lg border-l-4 border-yellow-500">
+            <p class="text-sm text-yellow-300">🔄 Conectando a servidor...</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-red-500"></div>
+            <p class="mt-4 text-gray-400">Cargando órdenes...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
+            <svg class="mx-auto h-24 w-24 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            <p class="text-gray-400 text-lg">No hay órdenes pendientes</p>
+            <p class="text-gray-500 text-sm mt-2">¡Excelente! No hay trabajó pendiente en cocina</p>
+        </div>
+
+        <!-- Grid de Órdenes -->
+        <div id="containerOrdenes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Las órdenes se cargarán dinámicamente aquí -->
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/apiClient.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cocina_dashboard.js') }}"></script>
+<script>
+    // Función logout
+    function logout() {
+        if (confirm("¿Desea cerrar sesión?")) {
+            fetch("/api/logout", { method: "POST" })
+                .then(() => {
+                    window.location.href = "/";
+                })
+                .catch(() => {
+                    window.location.href = "/";
+                });
+        }
+    }
+
+    // Inicializar módulo
+    const api = new ApiClient();
+    const cocinaModule = new CocinaDashboardModule(api);
+    cocinaModule.init();
+</script>
+{% endblock %}

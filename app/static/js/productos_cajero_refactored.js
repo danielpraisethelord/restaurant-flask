@@ -59,6 +59,7 @@ function logout() {
 window.addEventListener("DOMContentLoaded", async () => {
   // Cargar datos iniciales
   await productosModule.loadCategorias();
+  await productosModule.loadDescuentos(); // Cargar descuentos activos
   await productosModule.loadProductos();
   await ordenesModule.loadOrders();
 

@@ -40,20 +40,263 @@
           <h2 class="text-2xl font-light text-gray-100 mb-4">
             Sistema de Restaurante
           </h2>
-          <p class="text-gray-400">
-            Aquí puedes agregar más funcionalidades según el rol del empleado.
+
+          <!-- Sección de accesos rápidos -->
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6"
+          >
+            {% if empleado_rol == 'administrador' %}
+            <!-- Reportes del Admin -->
+            <a
+              href="/reportes"
+              class="block bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
+            >
+              <div class="flex items-center">
+                <svg
+                  class="w-12 h-12 text-white mr-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  />
+                </svg>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Reportes</h3>
+                  <p class="text-blue-100 text-sm">Análisis y estadísticas</p>
+                </div>
+              </div>
+            </a>
+            {% endif %} {% if empleado_rol in ['administrador', 'gerente'] %}
+            <!-- Gestión de Descuentos -->
+            <a
+              href="/descuentos"
+              class="block bg-gradient-to-br from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
+            >
+              <div class="flex items-center">
+                <svg
+                  class="w-12 h-12 text-white mr-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                  />
+                </svg>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Descuentos</h3>
+                  <p class="text-purple-100 text-sm">Configurar promociones</p>
+                </div>
+              </div>
+            </a>
+            {% endif %} {% if empleado_rol == 'administrador' %}
+            <!-- Gestión de Clientes -->
+            <a
+              href="/admin/clientes"
+              class="block bg-gradient-to-br from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
+            >
+              <div class="flex items-center">
+                <svg
+                  class="w-12 h-12 text-white mr-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
+                </svg>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Clientes</h3>
+                  <p class="text-yellow-100 text-sm">
+                    Historial y estadísticas
+                  </p>
+                </div>
+              </div>
+            </a>
+
+            <!-- Gestión de Productos -->
+            <a
+              href="/admin/productos"
+              class="block bg-gradient-to-br from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
+            >
+              <div class="flex items-center">
+                <svg
+                  class="w-12 h-12 text-white mr-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                  />
+                </svg>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Productos</h3>
+                  <p class="text-orange-100 text-sm">
+                    Administrar menú
+                  </p>
+                </div>
+              </div>
+            </a>
+
+            <!-- Gestión de Empleados -->
+            <a
+              href="/admin/empleados"
+              class="block bg-gradient-to-br from-cyan-600 to-cyan-700 hover:from-cyan-700 hover:to-cyan-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
+            >
+              <div class="flex items-center">
+                <svg
+                  class="w-12 h-12 text-white mr-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
+                </svg>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Empleados</h3>
+                  <p class="text-cyan-100 text-sm">
+                    Gestionar personal
+                  </p>
+                </div>
+              </div>
+            </a>
+
+            <!-- Edición de Productos (Gerentes y Admin) -->
+            <a
+              href="/gerente/productos"
+              class="block bg-gradient-to-br from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
+            >
+              <div class="flex items-center">
+                <svg
+                  class="w-12 h-12 text-white mr-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
+                </svg>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Editar Productos</h3>
+                  <p class="teal-100 text-sm">
+                    Actualizar precios y detalles
+                  </p>
+                </div>
+              </div>
+            </a>
+
+            <!-- Gestión de Descuentos (Gerentes y Admin) -->
+            <a
+              href="/gerente/descuentos"
+              class="block bg-gradient-to-br from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
+            >
+              <div class="flex items-center">
+                <svg
+                  class="w-12 h-12 text-white mr-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                  />
+                </svg>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Descuentos</h3>
+                  <p class="text-pink-100 text-sm">
+                    Gestionar promociones
+                  </p>
+                </div>
+              </div>
+            </a>
+            {% endif %}
+            <!-- Dashboard de Cocina -->
+            <a href="/cocina/dashboard" class="block bg-gradient-to-br from-red-600 to-orange-600 ...">
+              ...Icono campana + "Cocina"...
+            </a>
+
+            <!-- Punto de Venta (Todos los roles) -->
+            <a
+              href="/productos_cajero"
+              class="block bg-gradient-to-br from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
+            >
+              <div class="flex items-center">
+                <svg
+                  class="w-12 h-12 text-white mr-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
+                </svg>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">
+                    Punto de Venta
+                  </h3>
+                  <p class="text-green-100 text-sm">Tomar órdenes y ventas</p>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <p class="text-gray-400 mt-6">
+            Selecciona una opción para comenzar a trabajar en el sistema.
           </p>
         </div>
       </div>
     </div>
 
     <script>
+      // ⭐ FUNCIÓN LOGOUT PRIMERO (para que siempre esté disponible)
+      function logout() {
+        console.log("Logout");
+        if (confirm("¿Desea cerrar sesión?")) {
+          fetch("/api/logout", { method: "POST" })
+            .then(() => {
+              window.location.href = "/";
+            })
+            .catch(() => {
+              window.location.href = "/";
+            });
+        }
+      }
+
       // Load employee data from session via API
       async function loadEmployeeData() {
         try {
-          // Since we're using Flask sessions, the data is available server-side
-          // We'll need to pass it through the template or create an API endpoint
-          // For now, we'll fetch from session storage or get it from the page
           const response = await fetch("/api/current-user");
           if (response.ok) {
             const data = await response.json();
@@ -66,23 +309,11 @@
           }
         } catch (error) {
           console.error("Error loading employee data:", error);
+          // No bloquear la ejecución si falla
         }
       }
 
       window.addEventListener("DOMContentLoaded", loadEmployeeData);
-
-      function logout() {
-        if (confirm("¿Desea cerrar sesión?")) {
-          // Clear session
-          fetch("/api/logout", { method: "POST" })
-            .then(() => {
-              window.location.href = "/";
-            })
-            .catch(() => {
-              window.location.href = "/";
-            });
-        }
-      }
     </script>
   </body>
 </html>

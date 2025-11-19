@@ -1,9 +1,18 @@
 from app.models.base import BaseModel
 from app.database import db
 from datetime import datetime
+from sqlalchemy.dialects.postgresql import JSONB
+import enum
 
 
-class Orden(db.Model, BaseModel):
+class EstadoCocinaEnum(enum.Enum):
+    PENDIENTE = "pendiente"
+    EN_PREPARACION = "en_preparacion"
+    LISTA = "lista"
+    ENTREGADA = "entregada"
+
+
+class Orden(BaseModel):
     __tablename__ = "ordenes"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -12,29 +21,44 @@ class Orden(db.Model, BaseModel):
     cambio = db.Column(db.Float, nullable=False)
     empleado = db.Column(db.String(100), nullable=False)
     fecha = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    cierre_caja_id = db.Column(
-        db.Integer, db.ForeignKey("cierre_caja.id"), nullable=True
-    )
     cliente_id = db.Column(db.Integer, db.ForeignKey("cliente.id"), nullable=True)
+    puntos_utilizados = db.Column(db.Integer, default=0, nullable=True)
+    descuentos_aplicados = db.Column(
+        JSONB, nullable=True
+    )  # Array de {id, nombre, tipo, valor}
+    impuestos_aplicados = db.Column(
+        JSONB, nullable=True
+    )  # Array de {id, nombre, porcentaje, monto}
+    estado_cocina = db.Column(
+        db.Enum(EstadoCocinaEnum, values_callable=lambda obj: [e.value for e in obj]),
+        default=EstadoCocinaEnum.PENDIENTE,
+        nullable=False
+    )
     productos = db.relationship(
         "OrdenProducto", back_populates="orden", cascade="all, delete-orphan"
     )
 
-    def to_dict(self):
+    def to_dict(self, include_producto_info=False):
         return {
             "id": self.id,
-            "total": self.total,
-            "pago": self.pago,
-            "cambio": self.cambio,
+            "total": float(self.total) if self.total else 0.0,
+            "pago": float(self.pago) if self.pago else 0.0,
+            "cambio": float(self.cambio) if self.cambio else 0.0,
             "empleado": self.empleado,
             "fecha": self.fecha.isoformat() if self.fecha else None,
-            "cierre_caja_id": self.cierre_caja_id,
             "cliente_id": self.cliente_id,
-            "productos": [p.to_dict() for p in self.productos],
+            "puntos_utilizados": self.puntos_utilizados,
+            "descuentos_aplicados": self.descuentos_aplicados,
+            "impuestos_aplicados": self.impuestos_aplicados,
+            "estado_cocina": self.estado_cocina.value if self.estado_cocina else "pendiente",
+            "productos": [
+                p.to_dict(include_producto_info=include_producto_info)
+                for p in self.productos
+            ],
         }
 
 
-class OrdenProducto(db.Model, BaseModel):
+class OrdenProducto(BaseModel):
     __tablename__ = "orden_producto"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -45,10 +69,24 @@ class OrdenProducto(db.Model, BaseModel):
 
     orden = db.relationship("Orden", back_populates="productos")
 
-    def to_dict(self):
-        return {
+    def to_dict(self, include_producto_info=False):
+        base_dict = {
             "id": self.id,
             "producto_id": self.producto_id,
             "cantidad": self.cantidad,
-            "precio_unitario": self.precio_unitario,
+            "precio_unitario": float(self.precio_unitario) if self.precio_unitario else 0.0,
+            "subtotal": float(self.cantidad * self.precio_unitario) if self.precio_unitario else 0.0,
         }
+
+        # Incluir información del producto si se solicita
+        if include_producto_info:
+            from app.repositories.producto_repository import ProductoRepository
+
+            repo = ProductoRepository()
+            producto = repo.get_by_id(self.producto_id)
+            if producto:
+                base_dict["producto_nombre"] = producto.nombre
+                base_dict["producto_categoria"] = producto.categoria
+                base_dict["producto_precio_original"] = float(producto.precio) if producto.precio else 0.0
+
+        return base_dict

@@ -1,17 +1,6 @@
-En el dashboard del cajero, en la sección de Órdenes guardadas filtrar por fecha o mejor por cada vez que inicia el pin o sesión
-Ya que aparecen las viejas
-
-Validar que el dinero en caja tenga logica con los cambios a dar, el nuevo dinero en caja por cada compra etc
-
-Ahora realizar la parte de usuarios, como tal los usuarios no usaran la app, mas bien un cajero que es el que cobra la orden, le pedira a cada cliente su nombre y correo,
-esto con tal de acumular puntos, los puntos se usaran para usar en el negocio, algo que tambien se agregara a productos es que cada producto vale tantos puntos
-y como se obtienen los puntos, pues básicamente de la compra total, x porcentaje genera tantos puntos algo así, esa es la lógica
-
-Un detalle, a nivel bdd la tabla ordenes no tiene un campo para saber con cuantos puntos pago el cliente
-
-Al cerrar caja no borra redis (Igual se sobreescribe no pasa nada)
-
 En cierre_caja (bdd) aparece un campo empleado en vez de empleado_id, no hay relación alguna
+
+En el dashboard del administrador poner botones que manden a reportes y descuentos
 
 Para backend (entidades, repositorios, servicios, endpoints):
 Nueva entidad completa:

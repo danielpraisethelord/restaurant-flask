@@ -52,15 +52,51 @@ class OrdenesModule {
       return;
     }
 
-    let total = 0;
+    let subtotalSinDescuento = 0;
+    let totalDescuentos = 0;
+    const descuentosAplicados = [];
+
     const rows = productos
       .map((p) => {
-        const subtotal = p.precio * p.cantidad;
-        total += subtotal;
+        const descuento = this.productosModule.obtenerDescuentoProducto(p);
+        const montoDescuentoUnitario = descuento
+          ? this.productosModule.calcularMontoDescuento(p.precio, descuento)
+          : 0;
+        const precioConDescuento = p.precio - montoDescuentoUnitario;
+        const subtotal = precioConDescuento * p.cantidad;
+        const descuentoTotal = montoDescuentoUnitario * p.cantidad;
+
+        subtotalSinDescuento += p.precio * p.cantidad;
+        totalDescuentos += descuentoTotal;
+
+        if (descuento && descuentoTotal > 0) {
+          descuentosAplicados.push({
+            nombre: descuento.nombre,
+            producto: p.nombre,
+            monto: descuentoTotal,
+          });
+        }
+
         return `<tr>
-          <td class="px-2 py-1 text-gray-100">${p.nombre}</td>
+          <td class="px-2 py-1 text-gray-100">
+            ${p.nombre}
+            ${
+              descuento
+                ? `<br><span class="text-xs text-yellow-400">🏷️ ${descuento.nombre}</span>`
+                : ""
+            }
+          </td>
           <td class="px-2 py-1 text-gray-100">${p.cantidad}</td>
-          <td class="px-2 py-1 text-gray-100">$${p.precio.toFixed(2)}</td>
+          <td class="px-2 py-1 text-gray-100">
+            ${
+              descuento
+                ? `<span class="text-xs text-gray-500 line-through">$${p.precio.toFixed(
+                    2
+                  )}</span><br>`
+                : ""
+            }
+            $${precioConDescuento.toFixed(2)}
+          </td>
           <td class="px-2 py-1 text-gray-100">$${subtotal.toFixed(2)}</td>
           <td><button class="text-red-400 hover:text-red-600 text-xs" onclick="window.ordenesModule.removeFromOrder(${
             p.id
@@ -68,6 +104,8 @@ class OrdenesModule {
         </tr>`;
       })
       .join("");
+
+    const total = subtotalSinDescuento - totalDescuentos;
 
     if (orderDiv) {
       orderDiv.innerHTML = `
@@ -81,9 +119,28 @@ class OrdenesModule {
           </tr></thead>
           <tbody>${rows}</tbody>
         </table>
-        <div class="text-right text-gray-200 font-semibold">Total: $${total.toFixed(
-          2
-        )}</div>
+        ${
+          totalDescuentos > 0
+            ? `
+        <div class="border-t border-gray-700 pt-2 mt-2 space-y-1">
+          <div class="flex justify-between text-sm text-gray-400">
+            <span>Subtotal:</span>
+            <span>$${subtotalSinDescuento.toFixed(2)}</span>
+          </div>
+          <div class="flex justify-between text-sm text-yellow-400">
+            <span>🏷️ Descuentos aplicados:</span>
+            <span>-$${totalDescuentos.toFixed(2)}</span>
+          </div>
+        </div>
+        `
+            : ""
+        }
+        <div class="text-right text-gray-200 font-bold text-lg mt-2 pt-2 border-t border-gray-700">
+          Subtotal: $${total.toFixed(2)}
+        </div>
+        <div class="text-right text-xs text-gray-400 mt-1">
+          📊 Los impuestos se calcularán al guardar la orden
+        </div>
       `;
     }
 
@@ -94,15 +151,39 @@ class OrdenesModule {
    * Guarda la orden en el backend
    */
   async saveOrder() {
-    const productos = Object.values(this.currentOrder).map((p) => ({
-      producto_id: p.id,
-      cantidad: p.cantidad,
-      precio_unitario: p.precio,
-    }));
+    const productos = Object.values(this.currentOrder).map((p) => {
+      // Calcular precio con descuento
+      const descuento = this.productosModule.obtenerDescuentoProducto(p);
+      const montoDescuento = descuento
+        ? this.productosModule.calcularMontoDescuento(p.precio, descuento)
+        : 0;
+      const precioConDescuento = p.precio - montoDescuento;
+
+      console.log(`Producto ${p.nombre}: descuento =`, descuento);
+
+      return {
+        producto_id: p.id,
+        cantidad: p.cantidad,
+        precio_unitario: precioConDescuento, // Enviar precio con descuento aplicado
+        precio_original: p.precio,
+        descuento_id: descuento ? descuento.id : null, // Enviar ID del descuento aplicado
+      };
+    });
+
+    console.log("Productos a enviar con descuentos:", productos);
+
     if (productos.length === 0) return;
 
+    // Obtener cliente seleccionado si existe
+    const cliente_id = window.clientesModule?.clienteSeleccionado?.id || null;
+    console.log(
+      "Cliente seleccionado al guardar orden:",
+      window.clientesModule?.clienteSeleccionado
+    );
+    console.log("cliente_id a enviar:", cliente_id);
+
     try {
-      const data = await this.api.createOrden(productos);
+      const data = await this.api.createOrden(productos, cliente_id);
       if (data.success) {
         this.currentOrder = {};
         this.renderCurrentOrder();
@@ -143,7 +224,7 @@ class OrdenesModule {
   }
 
   renderOrdenCard(orden, idx) {
-    let total = 0;
+    let subtotal = 0;
     const productosHtml = orden.productos
       .map((p) => {
         // Buscar el producto por id para obtener el nombre
@@ -152,14 +233,38 @@ class OrdenesModule {
           : null;
         const nombre = productoInfo ? productoInfo.nombre : "Producto";
         const precio = p.precio_unitario ?? p.precio ?? 0;
-        const subtotal = precio * p.cantidad;
-        total += subtotal;
+        const subtotalProducto = precio * p.cantidad;
+        subtotal += subtotalProducto;
         return `<li class="flex justify-between text-gray-100 text-sm">
           <span>${nombre} x${p.cantidad}</span>
-          <span>$${subtotal.toFixed(2)}</span>
+          <span>$${subtotalProducto.toFixed(2)}</span>
         </li>`;
       })
       .join("");
+
+    // Obtener impuestos de la orden
+    const impuestos = orden.impuestos_aplicados || [];
+    const totalImpuestos = orden.total_impuestos || 0;
+    const total = subtotal + totalImpuestos;
+
+    // Renderizar desglose de impuestos si existen
+    let impuestosHtml = "";
+    if (impuestos.length > 0) {
+      impuestosHtml = `
+        <div class="border-t border-gray-700 pt-2 mt-2 space-y-1">
+          <div class="flex justify-between text-xs text-gray-400">
+            <span>Subtotal:</span>
+            <span>$${subtotal.toFixed(2)}</span>
+          </div>
+          ${impuestos.map(imp => `
+            <div class="flex justify-between text-xs text-blue-400">
+              <span>📊 ${imp.nombre} (${imp.porcentaje}%):</span>
+              <span>+$${imp.monto.toFixed(2)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
 
     return `<div class="mb-4 p-3 border border-gray-700 rounded-lg">
       <div class="flex justify-between items-center mb-2">
@@ -171,22 +276,31 @@ class OrdenesModule {
         >${orden.pagada ? "Pagada" : "Pagar"}</button>
       </div>
       <ul>${productosHtml}</ul>
-      <div class="text-right text-gray-300 font-semibold mt-2">Total: $${total.toFixed(
-        2
-      )}</div>
+      ${impuestosHtml}
+      <div class="text-right text-gray-300 font-semibold mt-2 ${impuestos.length > 0 ? 'border-t border-gray-700 pt-2' : ''}">
+        Total: $${total.toFixed(2)}
+      </div>
     </div>`;
   }
 
   /**
    * Abre el modal de pago
    */
-  abrirModalPago(idx) {
+  async abrirModalPago(idx) {
     const orden = this.orders[idx];
     this.ordenSeleccionadaIdx = idx;
-    this.totalPagar = orden.productos.reduce(
-      (acc, p) => acc + p.precio * p.cantidad,
+    
+    // Calcular subtotal de productos (con descuentos ya aplicados)
+    const subtotal = orden.productos.reduce(
+      (acc, p) => acc + (p.precio_unitario ?? p.precio ?? 0) * p.cantidad,
       0
     );
+    
+    // Obtener impuestos de la orden
+    const totalImpuestos = orden.total_impuestos || 0;
+    
+    // Total a pagar = Subtotal + Impuestos
+    this.totalPagar = subtotal + totalImpuestos;
 
     const modalTotal = document.getElementById("modalTotal");
     const modalTotalOriginal = document.getElementById("modalTotalOriginal");
@@ -201,22 +315,35 @@ class OrdenesModule {
     if (modalConCuanto) modalConCuanto.value = "";
     if (modalCambio) modalCambio.textContent = "0.00";
 
-    // Configurar sección de puntos si hay cliente seleccionado
+    // Configurar sección de puntos si la orden tiene cliente_id
     const seccionPuntos = document.getElementById("seccionPuntos");
     const inputPuntosAUsar = document.getElementById("inputPuntosAUsar");
     const puntosDisponibles = document.getElementById("puntosDisponibles");
     const descuentoPuntos = document.getElementById("descuentoPuntos");
 
-    if (window.clientesModule && window.clientesModule.clienteSeleccionado) {
-      const cliente = window.clientesModule.clienteSeleccionado;
+    let clienteInfo = null;
+
+    // Si la orden tiene cliente_id, buscar la información del cliente
+    if (orden.cliente_id && window.clientesModule) {
+      try {
+        const response = await this.api.get(`/clientes/${orden.cliente_id}`);
+        if (response.success && response.cliente) {
+          clienteInfo = response.cliente;
+        }
+      } catch (error) {
+        console.error("Error al obtener información del cliente:", error);
+      }
+    }
+
+    if (clienteInfo) {
       const puntosMax = Math.min(
-        cliente.puntos || 0,
+        clienteInfo.puntos || 0,
         Math.floor(this.totalPagar)
       );
 
       if (seccionPuntos) seccionPuntos.classList.remove("hidden");
       if (puntosDisponibles)
-        puntosDisponibles.textContent = cliente.puntos || 0;
+        puntosDisponibles.textContent = clienteInfo.puntos || 0;
       if (inputPuntosAUsar) {
         inputPuntosAUsar.value = 0;
         inputPuntosAUsar.max = puntosMax;
@@ -287,10 +414,9 @@ class OrdenesModule {
       return;
     }
 
-    // Obtener el ID del cliente seleccionado si existe
-    const cliente_id = window.clientesModule
-      ? window.clientesModule.obtenerClienteIdSeleccionado()
-      : null;
+    // Obtener el cliente_id de la orden actual
+    const orden = this.orders[this.ordenSeleccionadaIdx];
+    const cliente_id = orden.cliente_id || null;
 
     try {
       const data = await this.api.pagarOrden(

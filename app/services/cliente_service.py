@@ -192,3 +192,33 @@ class ClienteService:
                 "success": False,
                 "message": f"Error al buscar cliente: {str(e)}",
             }, 500
+
+    def obtener_historial_ordenes(self, cliente_id, fecha_inicio=None, fecha_fin=None):
+        """Obtiene el historial de órdenes de un cliente"""
+        try:
+            ordenes = self.repo.obtener_historial_ordenes(
+                cliente_id, fecha_inicio, fecha_fin
+            )
+            return {
+                "success": True,
+                "ordenes": [orden.to_dict() for orden in ordenes],
+                "total": len(ordenes),
+            }, 200
+        except Exception as e:
+            return {
+                "success": False,
+                "message": f"Error al obtener historial: {str(e)}",
+            }, 500
+
+    def obtener_estadisticas_cliente(self, cliente_id):
+        """Obtiene estadísticas completas de un cliente"""
+        try:
+            stats = self.repo.obtener_estadisticas_cliente(cliente_id)
+            if not stats:
+                return {"success": False, "message": "Cliente no encontrado"}, 404
+            return {"success": True, "estadisticas": stats}, 200
+        except Exception as e:
+            return {
+                "success": False,
+                "message": f"Error al obtener estadísticas: {str(e)}",
+            }, 500

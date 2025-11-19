@@ -1,0 +1,347 @@
+{% extends "base.html" %} {% block title %}Gestión de Descuentos - Admin{%
+endblock %} {% block content %}
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-white mb-2">Gestión de Descuentos</h1>
+      <p class="text-gray-400">
+        Configura descuentos para productos, categorías o globales
+      </p>
+    </div>
+    <button
+      onclick="abrirModalDescuento()"
+      class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-colors"
+    >
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+        />
+      </svg>
+      Nuevo Descuento
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="bg-gray-800 rounded-lg p-6 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-2">Tipo</label>
+        <select
+          id="filtro_tipo"
+          class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Todos</option>
+          <option value="porcentaje">Porcentaje</option>
+          <option value="monto_fijo">Monto Fijo</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-2"
+          >Aplicable a</label
+        >
+        <select
+          id="filtro_aplicable"
+          class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Todos</option>
+          <option value="global">Global</option>
+          <option value="categoria">Categoría</option>
+          <option value="producto">Producto</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-2"
+          >Estado</label
+        >
+        <select
+          id="filtro_activo"
+          class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Todos</option>
+          <option value="true">Activo</option>
+          <option value="false">Inactivo</option>
+        </select>
+      </div>
+      <div class="flex items-end">
+        <button
+          onclick="aplicarFiltros()"
+          class="w-full bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors"
+        >
+          Filtrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Descuentos -->
+  <div class="bg-gray-800 rounded-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-700">
+          <tr>
+            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+              Nombre
+            </th>
+            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+              Tipo
+            </th>
+            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+              Valor
+            </th>
+            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+              Aplicable a
+            </th>
+            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+              Vigencia
+            </th>
+            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+              Estado
+            </th>
+            <th
+              class="px-6 py-4 text-center text-sm font-semibold text-gray-300"
+            >
+              Acciones
+            </th>
+          </tr>
+        </thead>
+        <tbody id="tabla_descuentos" class="divide-y divide-gray-700">
+          <!-- Cargado dinámicamente -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Crear/Editar Descuento -->
+<div
+  id="modal_descuento"
+  class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"
+>
+  <div
+    class="bg-gray-800 rounded-lg w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto"
+  >
+    <div class="p-6 border-b border-gray-700">
+      <h2 id="modal_titulo" class="text-2xl font-bold text-white">
+        Nuevo Descuento
+      </h2>
+    </div>
+
+    <form id="form_descuento" class="p-6 space-y-4">
+      <input type="hidden" id="descuento_id" />
+
+      <!-- Nombre -->
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-2"
+          >Nombre *</label
+        >
+        <input
+          type="text"
+          id="descuento_nombre"
+          required
+          class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="Ej: Descuento Verano 2024"
+        />
+      </div>
+
+      <!-- Descripción -->
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-2"
+          >Descripción</label
+        >
+        <textarea
+          id="descuento_descripcion"
+          rows="3"
+          class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="Descripción del descuento..."
+        ></textarea>
+      </div>
+
+      <!-- Tipo y Valor -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2"
+            >Tipo *</label
+          >
+          <select
+            id="descuento_tipo"
+            required
+            onchange="actualizarValorPlaceholder()"
+            class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="porcentaje">Porcentaje (%)</option>
+            <option value="monto_fijo">Monto Fijo ($)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2"
+            >Valor *</label
+          >
+          <input
+            type="number"
+            id="descuento_valor"
+            required
+            min="0"
+            step="0.01"
+            class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="0.00"
+          />
+        </div>
+      </div>
+
+      <!-- Aplicable a -->
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-2"
+          >Aplicable a *</label
+        >
+        <div class="space-y-2">
+          <label
+            class="flex items-center space-x-3 p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors"
+          >
+            <input
+              type="radio"
+              name="aplicable_a"
+              value="global"
+              checked
+              onchange="actualizarCamposAplicable()"
+              class="w-4 h-4 text-blue-600 focus:ring-blue-500"
+            />
+            <span class="text-white"
+              >Global - Aplica a todos los productos</span
+            >
+          </label>
+          <label
+            class="flex items-center space-x-3 p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors"
+          >
+            <input
+              type="radio"
+              name="aplicable_a"
+              value="categoria"
+              onchange="actualizarCamposAplicable()"
+              class="w-4 h-4 text-blue-600 focus:ring-blue-500"
+            />
+            <span class="text-white"
+              >Categoría - Aplica a una categoría específica</span
+            >
+          </label>
+          <label
+            class="flex items-center space-x-3 p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors"
+          >
+            <input
+              type="radio"
+              name="aplicable_a"
+              value="producto"
+              onchange="actualizarCamposAplicable()"
+              class="w-4 h-4 text-blue-600 focus:ring-blue-500"
+            />
+            <span class="text-white"
+              >Producto - Aplica a un producto específico</span
+            >
+          </label>
+        </div>
+      </div>
+
+      <!-- Categoría (condicional) -->
+      <div id="campo_categoria" class="hidden">
+        <label class="block text-sm font-medium text-gray-300 mb-2"
+          >Categoría *</label
+        >
+        <select
+          id="descuento_categoria"
+          class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Seleccionar categoría</option>
+          <option value="Plato Fuerte">Plato Fuerte</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Postres">Postres</option>
+          <option value="Entradas">Entradas</option>
+        </select>
+      </div>
+
+      <!-- Producto (condicional) -->
+      <div id="campo_producto" class="hidden">
+        <label class="block text-sm font-medium text-gray-300 mb-2"
+          >Producto *</label
+        >
+        <select
+          id="descuento_producto_id"
+          class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Seleccionar producto</option>
+          <!-- Cargado dinámicamente -->
+        </select>
+      </div>
+
+      <!-- Fechas -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2"
+            >Fecha Inicio *</label
+          >
+          <input
+            type="datetime-local"
+            id="descuento_fecha_inicio"
+            required
+            class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2"
+            >Fecha Fin *</label
+          >
+          <input
+            type="datetime-local"
+            id="descuento_fecha_fin"
+            required
+            class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+      </div>
+
+      <!-- Estado -->
+      <div class="flex items-center space-x-3">
+        <input
+          type="checkbox"
+          id="descuento_activo"
+          checked
+          class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+        />
+        <label class="text-sm font-medium text-gray-300"
+          >Activar descuento inmediatamente</label
+        >
+      </div>
+    </form>
+
+    <div class="p-6 border-t border-gray-700 flex justify-end space-x-3">
+      <button
+        onclick="cerrarModalDescuento()"
+        type="button"
+        class="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+      >
+        Cancelar
+      </button>
+      <button
+        onclick="guardarDescuento()"
+        type="button"
+        class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+      >
+        Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script
+  type="module"
+  src="{{ url_for('static', filename='js/descuentos.js') }}"
+></script>
+<script src="{{ url_for('static', filename='js/apiClient.js') }}"></script>
+{% endblock %}

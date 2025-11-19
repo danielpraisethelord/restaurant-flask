@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Gestión de Empleados - Admin{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-900 text-gray-100">
+    <!-- Header -->
+    <div class="bg-gray-800 border-b border-gray-700 p-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-white">Gestión de Empleados</h1>
+                <p class="text-gray-400 mt-1">Administra el personal del restaurante</p>
+            </div>
+            <div class="flex gap-4">
+                <button
+                    onclick="window.location.href='/dashboard'"
+                    class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition"
+                >
+                    ← Volver al Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-6">
+        <!-- Barra de título y botón nuevo -->
+        <div class="bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <h2 class="text-xl font-bold text-white">Personal del Restaurante</h2>
+                <button 
+                    id="btnNuevoEmpleado" 
+                    class="bg-green-600 hover:bg-green-500 text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg transition flex items-center gap-2 justify-center"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Nuevo Empleado
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+            <p class="mt-4 text-gray-400">Cargando empleados...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
+            <svg class="mx-auto h-24 w-24 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <p class="text-gray-400 text-lg">No hay empleados</p>
+            <p class="text-gray-500 text-sm mt-2">Agrega empleados para comenzar</p>
+        </div>
+
+        <!-- Tabla de Empleados -->
+        <div id="containerTabla" class="bg-gray-800 rounded-lg shadow-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-700">
+                    <thead class="bg-gray-700">
+                        <tr class="text-gray-300 text-sm">
+                            <th class="px-6 py-3 text-left font-medium">Nombre</th>
+                            <th class="px-6 py-3 text-left font-medium">Rol</th>
+                            <th class="px-6 py-3 text-left font-medium">Código PIN</th>
+                            <th class="px-6 py-3 text-left font-medium">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyEmpleados" class="divide-y divide-gray-700">
+                        <!-- Empleados se cargarán aquí dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Empleado -->
+<div id="modalEmpleado" class="hidden fixed inset-0 bg-black bg-opacity-75 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 w-full max-w-md">
+        <div class="bg-gray-800 rounded-lg shadow-2xl border border-gray-700">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b border-gray-700">
+                <h3 id="modalTitle" class="text-2xl font-bold text-white">Nuevo Empleado</h3>
+                <button id="btnCerrarModal" class="text-gray-400 hover:text-white transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <form id="formEmpleado" class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">
+                            Nombre Completo <span class="text-red-400">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="inputNombre" 
+                            required
+                            class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Ej: Juan Pérez"
+                        >
+                        <p class="text-xs text-red-400 hidden mt-1" id="errorNombre"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">
+                            Rol <span class="text-red-400">*</span>
+                        </label>
+                        <select 
+                            id="inputRol" 
+                            required
+                            class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            <option value="">Seleccionar rol</option>
+                            <option value="administrador">Administrador</option>
+                            <option value="gerente">Gerente</option>
+                            <option value="cajero">Cajero</option>
+                            <option value="cocinero">Cocinero</option>
+                        </select>
+                        <p class="text-xs text-red-400 hidden mt-1" id="errorRol"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">
+                            Código PIN <span class="text-red-400">*</span>
+                        </label>
+                        <div class="flex gap-2">
+                            <input 
+                                type="text" 
+                                id="inputCodigo" 
+                                maxlength="4"
+                                required
+                                class="flex-1 bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-lg tracking-wider text-center"
+                                placeholder="____"
+                            >
+                            <button 
+                                type="button"
+                                id="btnGenerarPin"
+                                class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg transition flex items-center gap-2"
+                                title="Generar PIN aleatorio"
+                            >
+                                🎲
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">4 dígitos numéricos únicos</p>
+                        <p class="text-xs text-red-400 hidden mt-1" id="errorCodigo"></p>
+                    </div>
+                </div>
+
+                <!-- Alert de validación -->
+                <div id="alertValidacion" class="hidden mt-4 p-4 bg-red-900 bg-opacity-50 border border-red-700 rounded-lg">
+                    <p class="text-sm text-red-300" id="mensajeValidacion"></p>
+                </div>
+
+                <!-- Botones -->
+                <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-700">
+                    <button 
+                        type="button" 
+                        id="btnCancelar" 
+                        class="px-6 py-2 bg-gray-700 text-gray-200 rounded-lg hover:bg-gray-600 transition border border-gray-600"
+                    >
+                        Cancelar
+                    </button>
+                    <button 
+                        type="submit" 
+                        id="btnGuardar" 
+                        class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition"
+                    >
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/apiClient.js') }}"></script>
+<script src="{{ url_for('static', filename='js/empleados_admin.js') }}"></script>
+<script>
+    // Inicializar módulo
+    const api = new ApiClient();
+    const empleadosModule = new EmpleadosAdminModule(api);
+    empleadosModule.init();
+</script>
+{% endblock %}

@@ -73,6 +73,16 @@ class APIClient {
     return this._request(endpoint, { method: "DELETE" });
   }
 
+  /**
+   * Petición PATCH
+   */
+  async patch(endpoint, body = {}) {
+    return this._request(endpoint, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    });
+  }
+
   // ===== Métodos específicos para el API del restaurant =====
 
   // --- Empleados ---
@@ -112,8 +122,8 @@ class APIClient {
   }
 
   // --- Órdenes ---
-  async createOrden(productos) {
-    return this.post("/ordenes", { productos });
+  async createOrden(productos, cliente_id = null) {
+    return this.post("/ordenes", { productos, cliente_id });
   }
 
   async getOrdenes() {
@@ -173,5 +183,10 @@ class APIClient {
   }
 }
 
+// Exportar clase al scope global para que esté disponible en otros scripts
+window.ApiClient = APIClient;
+window.APIClient = APIClient;
+
 // Exportar instancia única
 const apiClient = new APIClient();
+

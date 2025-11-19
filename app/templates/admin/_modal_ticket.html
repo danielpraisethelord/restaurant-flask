@@ -1,0 +1,203 @@
+<!-- Modal Ticket -->
+<div
+  id="modalTicket"
+  class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"
+>
+  <div
+    class="bg-white rounded-lg shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+  >
+    <!-- Header del Modal -->
+    <div
+      class="bg-gray-800 text-white p-4 rounded-t-lg flex justify-between items-center print:hidden"
+    >
+      <h3 class="text-xl font-bold">Ticket de Orden</h3>
+      <button
+        onclick="window.clientesModule.cerrarModalTicket()"
+        class="text-gray-400 hover:text-white"
+      >
+        <svg
+          class="h-6 w-6"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          ></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Contenido del Ticket -->
+    <div id="ticketContent" class="p-8">
+      <!-- Logo y Nombre del Restaurante -->
+      <div class="text-center mb-6 border-b-2 border-gray-300 pb-4">
+        <h1 class="text-3xl font-bold text-gray-800">Restaurant La Salle</h1>
+        <p class="text-gray-600 text-sm">Calle Universidad 123, Ciudad</p>
+        <p class="text-gray-600 text-sm">Tel: (555) 123-4567</p>
+      </div>
+
+      <!-- Información de la Orden -->
+      <div class="grid grid-cols-2 gap-4 mb-6 text-sm">
+        <div>
+          <p class="text-gray-600">
+            Orden #:
+            <span id="ticketOrdenId" class="font-bold text-gray-800"></span>
+          </p>
+          <p class="text-gray-600">
+            Fecha:
+            <span id="ticketFecha" class="font-bold text-gray-800"></span>
+          </p>
+          <p class="text-gray-600">
+            Empleado:
+            <span id="ticketEmpleado" class="font-bold text-gray-800"></span>
+          </p>
+        </div>
+        <div>
+          <p class="text-gray-600">
+            Cliente:
+            <span id="ticketCliente" class="font-bold text-gray-800"></span>
+          </p>
+          <p class="text-gray-600">
+            Correo:
+            <span id="ticketCorreo" class="font-bold text-gray-800"></span>
+          </p>
+          <p class="text-gray-600">
+            Teléfono:
+            <span id="ticketTelefono" class="font-bold text-gray-800"></span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Tabla de Productos -->
+      <table class="w-full mb-6 text-sm">
+        <thead>
+          <tr class="border-b-2 border-gray-300">
+            <th class="text-left py-2 text-gray-700">Producto</th>
+            <th class="text-center py-2 text-gray-700">Cant.</th>
+            <th class="text-right py-2 text-gray-700">P. Unit.</th>
+            <th class="text-right py-2 text-gray-700">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody id="ticketProductos">
+          <!-- Se llenará dinámicamente -->
+        </tbody>
+      </table>
+
+      <!-- Totales -->
+      <div class="border-t-2 border-gray-300 pt-4 space-y-2 text-sm">
+        <div class="flex justify-between">
+          <span class="text-gray-600">Subtotal:</span>
+          <span id="ticketSubtotal" class="font-semibold text-gray-800"></span>
+        </div>
+        <div id="ticketDescuentosWrapper" class="hidden">
+          <div id="ticketDescuentos" class="space-y-1">
+            <!-- Se llenará dinámicamente -->
+          </div>
+        </div>
+        <div
+          id="ticketPuntosUsadosWrapper"
+          class="hidden flex justify-between text-purple-600"
+        >
+          <span>Puntos Canjeados:</span>
+          <span id="ticketPuntosUsados"></span>
+        </div>
+        <div
+          class="flex justify-between text-lg font-bold border-t border-gray-300 pt-2"
+        >
+          <span class="text-gray-800">TOTAL:</span>
+          <span id="ticketTotal" class="text-gray-800"></span>
+        </div>
+        <div
+          id="ticketPuntosGanadosWrapper"
+          class="hidden flex justify-between text-green-600"
+        >
+          <span>Puntos Ganados:</span>
+          <span id="ticketPuntosGanados"></span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="text-center mt-6 pt-4 border-t border-gray-300">
+        <p class="text-gray-600 text-xs">¡Gracias por su preferencia!</p>
+        <p class="text-gray-600 text-xs">
+          Conserve su ticket para cualquier aclaración
+        </p>
+      </div>
+    </div>
+
+    <!-- Botones de Acción -->
+    <div
+      class="bg-gray-100 p-4 rounded-b-lg flex justify-end gap-3 print:hidden"
+    >
+      <button
+        onclick="window.clientesModule.imprimirTicket()"
+        class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg transition flex items-center gap-2"
+      >
+        <svg
+          class="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+          ></path>
+        </svg>
+        Imprimir
+      </button>
+      <button
+        onclick="window.clientesModule.descargarPDF()"
+        class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg transition flex items-center gap-2"
+      >
+        <svg
+          class="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          ></path>
+        </svg>
+        Descargar PDF
+      </button>
+      <button
+        onclick="window.clientesModule.cerrarModalTicket()"
+        class="bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded-lg transition"
+      >
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+    #ticketContent,
+    #ticketContent * {
+      visibility: visible;
+    }
+    #ticketContent {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+    }
+    .print\:hidden {
+      display: none !important;
+    }
+  }
+</style>

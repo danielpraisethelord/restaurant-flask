@@ -7,6 +7,7 @@ class RolEnum(enum.Enum):
     GERENTE = "gerente"
     CAJERO = "cajero"
     ADMINISTRADOR = "administrador"
+    COCINERO = "cocinero"
 
 
 class Empleado(BaseModel):

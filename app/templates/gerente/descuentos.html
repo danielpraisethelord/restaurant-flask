@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Gestión de Descuentos - Gerente{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-900 text-gray-100">
+    <!-- Header -->
+    <div class="bg-gray-800 border-b border-gray-700 p-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-white">Gestión de Descuentos</h1>
+                <p class="text-gray-400 mt-1">Activar/desactivar promociones activas</p>
+            </div>
+            <div class="flex gap-4">
+                <button
+                    onclick="window.location.href='/dashboard'"
+                    class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition"
+                >
+                    ← Volver al Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-6">
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-pink-500"></div>
+            <p class="mt-4 text-gray-400">Cargando descuentos...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
+            <svg class="mx-auto h-24 w-24 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+            </svg>
+            <p class="text-gray-400 text-lg">No hay descuentos</p>
+            <p class="text-gray-500 text-sm mt-2">No se encontraron descuentos en el sistema</p>
+        </div>
+
+        <!-- Tabla de Descuentos -->
+        <div id="containerTabla" class="bg-gray-800 rounded-lg shadow-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-700">
+                    <thead class="bg-gray-700">
+                        <tr class="text-gray-300 text-sm">
+                            <th class="px-6 py-3 text-left font-medium">Nombre</th>
+                            <th class="px-6 py-3 text-left font-medium">Tipo</th>
+                            <th class="px-6 py-3 text-left font-medium">Valor</th>
+                            <th class="px-6 py-3 text-left font-medium">Aplicable a</th>
+                            <th class="px-6 py-3 text-left font-medium">Vigencia</th>
+                            <th class="px-6 py-3 text-left font-medium">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyDescuentos" class="divide-y divide-gray-700">
+                        <!-- Descuentos se cargarán aquí dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/apiClient.js') }}"></script>
+<script src="{{ url_for('static', filename='js/descuentos_gerente.js') }}"></script>
+<script>
+    // Inicializar módulo
+    const api = new ApiClient();
+    const descuentosModule = new DescuentosGerenteModule(api);
+    descuentosModule.init();
+</script>
+{% endblock %}

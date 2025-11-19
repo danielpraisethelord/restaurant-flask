@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Impuestos{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-100">📊 Gestión de Impuestos</h1>
+        <button 
+            onclick="impuestosModule.abrirModal()" 
+            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition duration-200 flex items-center gap-2"
+        >
+            <span>➕</span>
+            Nuevo Impuesto
+        </button>
+    </div>
+
+    <!-- Información -->
+    <div class="bg-blue-900 border border-blue-700 rounded-lg p-4 mb-6">
+        <p class="text-blue-100">
+            <strong>ℹ️ Información:</strong> Los impuestos se aplican automáticamente en las órdenes según su configuración.
+            Los impuestos activos se calculan sobre el subtotal después de aplicar descuentos.
+        </p>
+    </div>
+
+    <!-- Tabla de Impuestos -->
+    <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-700">
+                <thead class="bg-gray-900">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                            Nombre
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                            Porcentaje
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                            Aplicación
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                            Referencia
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                            Estado
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                            Acciones
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="impuestosTableBody" class="bg-gray-800 divide-y divide-gray-700">
+                    <!-- Se llenará dinámicamente con JavaScript -->
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-gray-400">
+                            Cargando impuestos...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal CRUD de Impuestos -->
+<div id="modalImpuesto" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md">
+        <div class="flex justify-between items-center mb-4">
+            <h2 id="modalTitle" class="text-2xl font-bold text-gray-100">Nuevo Impuesto</h2>
+            <button onclick="impuestosModule.cerrarModal()" class="text-gray-400 hover:text-gray-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <form id="formImpuesto" onsubmit="impuestosModule.guardarImpuesto(event)">
+            <!-- Nombre -->
+            <div class="mb-4">
+                <label class="block text-gray-300 text-sm font-bold mb-2">
+                    Nombre del Impuesto <span class="text-red-500">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="inputNombre" 
+                    required
+                    placeholder="Ej: IVA General 16%"
+                    class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:border-blue-500"
+                >
+            </div>
+
+            <!-- Porcentaje -->
+            <div class="mb-4">
+                <label class="block text-gray-300 text-sm font-bold mb-2">
+                    Porcentaje (%) <span class="text-red-500">*</span>
+                </label>
+                <input 
+                    type="number" 
+                    id="inputPorcentaje" 
+                    required
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    placeholder="Ej: 16"
+                    class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:border-blue-500"
+                >
+            </div>
+
+            <!-- Tipo de Aplicación -->
+            <div class="mb-4">
+                <label class="block text-gray-300 text-sm font-bold mb-2">
+                    Aplicación <span class="text-red-500">*</span>
+                </label>
+                <select 
+                    id="inputAplicacion" 
+                    required
+                    onchange="impuestosModule.cambiarAplicacion()"
+                    class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:border-blue-500"
+                >
+                    <option value="">Seleccione...</option>
+                    <option value="global">Global (todos los productos)</option>
+                    <option value="categoria">Por Categoría</option>
+                    <option value="producto">Por Producto Específico</option>
+                </select>
+            </div>
+
+            <!-- Categoría (condicional) -->
+            <div id="divCategoria" class="mb-4 hidden">
+                <label class="block text-gray-300 text-sm font-bold mb-2">
+                    Categoría <span class="text-red-500">*</span>
+                </label>
+                <select 
+                    id="inputCategoria"
+                    class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:border-blue-500"
+                >
+                    <option value="">Seleccione categoría...</option>
+                    <option value="Bebidas">Bebidas</option>
+                    <option value="Entradas">Entradas</option>
+                    <option value="Plato Fuerte">Plato Fuerte</option>
+                    <option value="Postres">Postres</option>
+                </select>
+            </div>
+
+            <!-- Producto (condicional) -->
+            <div id="divProducto" class="mb-4 hidden">
+                <label class="block text-gray-300 text-sm font-bold mb-2">
+                    Producto <span class="text-red-500">*</span>
+                </label>
+                <select 
+                    id="inputProducto"
+                    class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-100 focus:outline-none focus:border-blue-500"
+                >
+                    <option value="">Seleccione producto...</option>
+                    <!-- Se llenará dinámicamente -->
+                </select>
+            </div>
+
+            <!-- Estado -->
+            <div class="mb-6">
+                <label class="flex items-center cursor-pointer">
+                    <input 
+                        type="checkbox" 
+                        id="inputActivo" 
+                        checked
+                        class="form-checkbox h-5 w-5 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500"
+                    >
+                    <span class="ml-2 text-gray-300">Impuesto activo</span>
+                </label>
+                <p class="text-xs text-gray-500 mt-1">
+                    Solo los impuestos activos se aplicarán en las órdenes
+                </p>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex gap-3">
+                <button 
+                    type="button"
+                    onclick="impuestosModule.cerrarModal()"
+                    class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-semibold transition duration-200"
+                >
+                    Cancelar
+                </button>
+                <button 
+                    type="submit"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition duration-200"
+                >
+                    Guardar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/apiClient.js') }}"></script>
+<script src="{{ url_for('static', filename='js/impuestos.js') }}"></script>
+<script>
+    // Inicializar módulo
+    const _api = new APIClient();
+    const impuestosModule = new ImpuestosModule(_api);
+    
+    // Cargar impuestos al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+        impuestosModule.cargarImpuestos();
+        impuestosModule.cargarProductos();
+    });
+</script>
+{% endblock %}
