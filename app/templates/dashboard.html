@@ -5,292 +5,224 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dashboard - Restaurant</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.5s ease-out',
+              'slide-up': 'slideUp 0.5s ease-out',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              slideUp: {
+                '0%': { transform: 'translateY(20px)', opacity: '0' },
+                '100%': { transform: 'translateY(0)', opacity: '1' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      .glass-card {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .glass-button {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+      }
+      .glass-button:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
+      }
+    </style>
   </head>
-  <body class="bg-gray-900 min-h-screen">
-    <div class="container mx-auto px-4 py-8">
-      <div class="bg-gray-800 rounded-lg shadow-xl border border-gray-700 p-6">
-        <div class="flex justify-between items-center mb-6">
-          <h1 class="text-3xl font-light text-gray-100">Dashboard</h1>
+  <body class="bg-slate-950 min-h-screen text-slate-200 font-sans bg-[url('https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1974&auto=format&fit=crop')] bg-cover bg-center bg-fixed bg-no-repeat">
+    <!-- Overlay -->
+    <div class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-0"></div>
+
+    <div class="relative z-10 container mx-auto px-4 py-8">
+      <!-- Header -->
+      <div class="glass-card rounded-2xl p-6 mb-8 animate-fade-in flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-4">
+          <div class="p-3 bg-indigo-500/20 rounded-xl border border-indigo-500/30 shadow-lg shadow-indigo-500/20">
+            <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold text-white tracking-tight">Dashboard Principal</h1>
+            <p class="text-slate-400 text-sm">Sistema de Gestión de Restaurante</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-right hidden md:block">
+            <p class="text-white font-medium" id="empleadoNombre">
+              {% if empleado_nombre %}{{ empleado_nombre }}{% else %}Cargando...{% endif %}
+            </p>
+            <p class="text-xs text-indigo-400 font-bold uppercase tracking-wider bg-indigo-500/10 px-2 py-0.5 rounded-full inline-block border border-indigo-500/20" id="empleadoRol">
+              {% if empleado_rol %}{{ empleado_rol }}{% else %}Cargando...{% endif %}
+            </p>
+          </div>
           <button
             onclick="logout()"
-            class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-light py-2 px-4 rounded border border-gray-600 transition duration-200"
+            class="glass-button px-4 py-2 rounded-xl text-slate-300 hover:text-white hover:border-red-500/50 hover:bg-red-500/10 flex items-center gap-2 group"
           >
-            Cerrar Sesión
+            <span>Salir</span>
+            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
           </button>
         </div>
+      </div>
 
-        <div class="bg-gray-900 border border-gray-700 rounded p-4 mb-6">
-          <p class="text-gray-300">
-            <span class="font-light text-gray-400">Bienvenido:</span>
-            <span id="empleadoNombre" class="ml-2"
-              >{% if empleado_nombre %}{{ empleado_nombre }}{% else
-              %}Cargando...{% endif %}</span
-            >
-          </p>
-          <p class="text-gray-300 mt-2">
-            <span class="font-light text-gray-400">Rol:</span>
-            <span id="empleadoRol" class="ml-2"
-              >{% if empleado_rol %}{{ empleado_rol }}{% else %}Cargando...{%
-              endif %}</span
-            >
-          </p>
-        </div>
-
-        <div class="mt-8">
-          <h2 class="text-2xl font-light text-gray-100 mb-4">
-            Sistema de Restaurante
-          </h2>
-
-          <!-- Sección de accesos rápidos -->
-          <div
-            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6"
-          >
-            {% if empleado_rol == 'administrador' %}
-            <!-- Reportes del Admin -->
-            <a
-              href="/reportes"
-              class="block bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
-            >
-              <div class="flex items-center">
-                <svg
-                  class="w-12 h-12 text-white mr-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                  />
-                </svg>
-                <div>
-                  <h3 class="text-xl font-semibold text-white">Reportes</h3>
-                  <p class="text-blue-100 text-sm">Análisis y estadísticas</p>
-                </div>
-              </div>
-            </a>
-            {% endif %} {% if empleado_rol in ['administrador', 'gerente'] %}
-            <!-- Gestión de Descuentos -->
-            <a
-              href="/descuentos"
-              class="block bg-gradient-to-br from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
-            >
-              <div class="flex items-center">
-                <svg
-                  class="w-12 h-12 text-white mr-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
-                  />
-                </svg>
-                <div>
-                  <h3 class="text-xl font-semibold text-white">Descuentos</h3>
-                  <p class="text-purple-100 text-sm">Configurar promociones</p>
-                </div>
-              </div>
-            </a>
-            {% endif %} {% if empleado_rol == 'administrador' %}
-            <!-- Gestión de Clientes -->
-            <a
-              href="/admin/clientes"
-              class="block bg-gradient-to-br from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
-            >
-              <div class="flex items-center">
-                <svg
-                  class="w-12 h-12 text-white mr-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                  />
-                </svg>
-                <div>
-                  <h3 class="text-xl font-semibold text-white">Clientes</h3>
-                  <p class="text-yellow-100 text-sm">
-                    Historial y estadísticas
-                  </p>
-                </div>
-              </div>
-            </a>
-
-            <!-- Gestión de Productos -->
-            <a
-              href="/admin/productos"
-              class="block bg-gradient-to-br from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
-            >
-              <div class="flex items-center">
-                <svg
-                  class="w-12 h-12 text-white mr-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                  />
-                </svg>
-                <div>
-                  <h3 class="text-xl font-semibold text-white">Productos</h3>
-                  <p class="text-orange-100 text-sm">
-                    Administrar menú
-                  </p>
-                </div>
-              </div>
-            </a>
-
-            <!-- Gestión de Empleados -->
-            <a
-              href="/admin/empleados"
-              class="block bg-gradient-to-br from-cyan-600 to-cyan-700 hover:from-cyan-700 hover:to-cyan-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
-            >
-              <div class="flex items-center">
-                <svg
-                  class="w-12 h-12 text-white mr-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                  />
-                </svg>
-                <div>
-                  <h3 class="text-xl font-semibold text-white">Empleados</h3>
-                  <p class="text-cyan-100 text-sm">
-                    Gestionar personal
-                  </p>
-                </div>
-              </div>
-            </a>
-
-            <!-- Edición de Productos (Gerentes y Admin) -->
-            <a
-              href="/gerente/productos"
-              class="block bg-gradient-to-br from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
-            >
-              <div class="flex items-center">
-                <svg
-                  class="w-12 h-12 text-white mr-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                  />
-                </svg>
-                <div>
-                  <h3 class="text-xl font-semibold text-white">Editar Productos</h3>
-                  <p class="teal-100 text-sm">
-                    Actualizar precios y detalles
-                  </p>
-                </div>
-              </div>
-            </a>
-
-            <!-- Gestión de Descuentos (Gerentes y Admin) -->
-            <a
-              href="/gerente/descuentos"
-              class="block bg-gradient-to-br from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
-            >
-              <div class="flex items-center">
-                <svg
-                  class="w-12 h-12 text-white mr-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
-                  />
-                </svg>
-                <div>
-                  <h3 class="text-xl font-semibold text-white">Descuentos</h3>
-                  <p class="text-pink-100 text-sm">
-                    Gestionar promociones
-                  </p>
-                </div>
-              </div>
-            </a>
-            {% endif %}
-            <!-- Dashboard de Cocina -->
-            <a href="/cocina/dashboard" class="block bg-gradient-to-br from-red-600 to-orange-600 ...">
-              ...Icono campana + "Cocina"...
-            </a>
-
-            <!-- Punto de Venta (Todos los roles) -->
-            <a
-              href="/productos_cajero"
-              class="block bg-gradient-to-br from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 rounded-lg p-6 transition-all duration-200 transform hover:scale-105 shadow-lg"
-            >
-              <div class="flex items-center">
-                <svg
-                  class="w-12 h-12 text-white mr-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                  />
-                </svg>
-                <div>
-                  <h3 class="text-xl font-semibold text-white">
-                    Punto de Venta
-                  </h3>
-                  <p class="text-green-100 text-sm">Tomar órdenes y ventas</p>
-                </div>
-              </div>
-            </a>
+      <!-- Grid de Accesos -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-slide-up">
+        
+        {% if empleado_rol == 'administrador' %}
+        <!-- Reportes -->
+        <a href="/reportes" class="group glass-card p-6 rounded-2xl hover:bg-slate-800/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10 border-l-4 border-l-blue-500">
+          <div class="flex justify-between items-start mb-4">
+            <div class="p-3 bg-blue-500/20 rounded-xl text-blue-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            </div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-blue-400 transition-colors">Admin</span>
           </div>
+          <h3 class="text-xl font-bold text-white mb-2 group-hover:text-blue-300 transition-colors">Reportes y Estadísticas</h3>
+          <p class="text-slate-400 text-sm">Visualiza ventas, rendimiento y métricas clave del negocio.</p>
+        </a>
+        {% endif %}
 
-          <p class="text-gray-400 mt-6">
-            Selecciona una opción para comenzar a trabajar en el sistema.
-          </p>
-        </div>
+        {% if empleado_rol in ['administrador', 'gerente'] %}
+        <!-- Descuentos -->
+        <a href="/descuentos" class="group glass-card p-6 rounded-2xl hover:bg-slate-800/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-purple-500/10 border-l-4 border-l-purple-500">
+          <div class="flex justify-between items-start mb-4">
+            <div class="p-3 bg-purple-500/20 rounded-xl text-purple-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+            </div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-purple-400 transition-colors">Gestión</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2 group-hover:text-purple-300 transition-colors">Descuentos</h3>
+          <p class="text-slate-400 text-sm">Administra promociones y descuentos aplicables.</p>
+        </a>
+        {% endif %}
+
+        {% if empleado_rol == 'administrador' %}
+        <!-- Clientes -->
+        <a href="/admin/clientes" class="group glass-card p-6 rounded-2xl hover:bg-slate-800/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-yellow-500/10 border-l-4 border-l-yellow-500">
+          <div class="flex justify-between items-start mb-4">
+            <div class="p-3 bg-yellow-500/20 rounded-xl text-yellow-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            </div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-yellow-400 transition-colors">Admin</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2 group-hover:text-yellow-300 transition-colors">Clientes</h3>
+          <p class="text-slate-400 text-sm">Gestiona la base de datos de clientes y fidelización.</p>
+        </a>
+
+        <!-- Productos Admin -->
+        <a href="/admin/productos" class="group glass-card p-6 rounded-2xl hover:bg-slate-800/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-500/10 border-l-4 border-l-orange-500">
+          <div class="flex justify-between items-start mb-4">
+            <div class="p-3 bg-orange-500/20 rounded-xl text-orange-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+            </div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-orange-400 transition-colors">Admin</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2 group-hover:text-orange-300 transition-colors">Productos (Total)</h3>
+          <p class="text-slate-400 text-sm">Control total del inventario y menú del restaurante.</p>
+        </a>
+
+        <!-- Empleados -->
+        <a href="/admin/empleados" class="group glass-card p-6 rounded-2xl hover:bg-slate-800/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-500/10 border-l-4 border-l-cyan-500">
+          <div class="flex justify-between items-start mb-4">
+            <div class="p-3 bg-cyan-500/20 rounded-xl text-cyan-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-cyan-400 transition-colors">RRHH</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2 group-hover:text-cyan-300 transition-colors">Empleados</h3>
+          <p class="text-slate-400 text-sm">Administra el personal, roles y accesos al sistema.</p>
+        </a>
+        {% endif %}
+
+        {% if empleado_rol in ['administrador', 'gerente'] %}
+        <!-- Productos Gerente -->
+        <a href="/gerente/productos" class="group glass-card p-6 rounded-2xl hover:bg-slate-800/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-teal-500/10 border-l-4 border-l-teal-500">
+          <div class="flex justify-between items-start mb-4">
+            <div class="p-3 bg-teal-500/20 rounded-xl text-teal-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            </div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-teal-400 transition-colors">Gestión</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2 group-hover:text-teal-300 transition-colors">Editar Productos</h3>
+          <p class="text-slate-400 text-sm">Actualiza precios, descripciones y disponibilidad.</p>
+        </a>
+        {% endif %}
+
+        <!-- Cocina -->
+        <a href="/cocina/dashboard" class="group glass-card p-6 rounded-2xl hover:bg-slate-800/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-red-500/10 border-l-4 border-l-red-500">
+          <div class="flex justify-between items-start mb-4">
+            <div class="p-3 bg-red-500/20 rounded-xl text-red-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-red-400 transition-colors">Operaciones</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2 group-hover:text-red-300 transition-colors">Cocina</h3>
+          <p class="text-slate-400 text-sm">Monitor de órdenes en tiempo real para cocina.</p>
+        </a>
+
+        <!-- Punto de Venta -->
+        <a href="/productos_cajero" class="group glass-card p-6 rounded-2xl hover:bg-slate-800/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10 border-l-4 border-l-emerald-500">
+          <div class="flex justify-between items-start mb-4">
+            <div class="p-3 bg-emerald-500/20 rounded-xl text-emerald-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            </div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-emerald-400 transition-colors">Ventas</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2 group-hover:text-emerald-300 transition-colors">Punto de Venta</h3>
+          <p class="text-slate-400 text-sm">Interfaz de caja para toma de órdenes y cobros.</p>
+        </a>
+
       </div>
     </div>
 
     <script>
-      // ⭐ FUNCIÓN LOGOUT PRIMERO (para que siempre esté disponible)
-      function logout() {
-        console.log("Logout");
+      async function logout() {
         if (confirm("¿Desea cerrar sesión?")) {
-          fetch("/api/logout", { method: "POST" })
-            .then(() => {
-              window.location.href = "/";
-            })
-            .catch(() => {
-              window.location.href = "/";
+          try {
+            const response = await fetch("/api/logout", { 
+              method: "POST",
+              headers: {
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
+              },
+              credentials: 'same-origin' // Importante para enviar cookies de sesión
             });
+            
+            // Esperar a que se complete la respuesta
+            if (response.ok) {
+              const data = await response.json();
+              console.log('Logout exitoso:', data);
+            }
+          } catch (error) {
+            console.error('Error en logout:', error);
+          } finally {
+            // Limpiar cualquier dato local
+            sessionStorage.clear();
+            localStorage.clear();
+            
+            // Redirigir con cache-busting para evitar que el navegador use caché
+            window.location.replace("/?t=" + new Date().getTime());
+          }
         }
       }
 
@@ -301,15 +233,12 @@
           if (response.ok) {
             const data = await response.json();
             if (data.success) {
-              document.getElementById("empleadoNombre").textContent =
-                data.empleado.nombre;
-              document.getElementById("empleadoRol").textContent =
-                data.empleado.rol;
+              document.getElementById("empleadoNombre").textContent = data.empleado.nombre;
+              document.getElementById("empleadoRol").textContent = data.empleado.rol;
             }
           }
         } catch (error) {
           console.error("Error loading employee data:", error);
-          // No bloquear la ejecución si falla
         }
       }
 

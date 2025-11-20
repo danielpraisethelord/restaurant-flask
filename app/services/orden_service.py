@@ -408,8 +408,29 @@ class OrdenService:
                 len(ordenes),  # total_ordenes
                 caja_session_id,  # session_id
             )
+            
+            print("=" * 80)
+            print("🔵 COMMIT DE CIERRE DE CAJA desde orden_service")
+            print(f"Cierre ID: {cierre.id}, Empleado: {empleado}")
+            print(f"Monto inicial: {monto_inicial}, Monto final: {monto_final}")
+            
+            from app.database import db
+            db.session.commit()
+            
+            print("✅ COMMIT EXITOSO")
+            print("=" * 80)
+            
             return {"success": True, "cierre_id": cierre.id}, 200
         except Exception as e:
+            print("=" * 80)
+            print(f"❌ ERROR en cierre_caja: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            print("=" * 80)
+            
+            from app.database import db
+            db.session.rollback()
+            
             return {
                 "success": False,
                 "message": f"Error al guardar cierre: {str(e)}",

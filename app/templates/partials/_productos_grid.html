@@ -1,17 +1,21 @@
-<div class="bg-gray-800 rounded-lg shadow-md border border-gray-700 p-6">
-  <div id="loadingSpinner" class="hidden p-8 text-center">
+<div class="h-full flex flex-col">
+    <div id="loadingSpinner" class="hidden flex-1 flex flex-col items-center justify-center p-8">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-500/30 border-t-indigo-500"></div>
+        <p class="mt-4 text-slate-400 font-medium animate-pulse">Cargando productos...</p>
+    </div>
+    
+    <div id="emptyState" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center">
+        <div class="w-20 h-20 bg-slate-800/50 rounded-full flex items-center justify-center mb-4">
+            <svg class="w-10 h-10 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+        </div>
+        <p class="text-slate-400 text-lg font-medium">No se encontraron productos</p>
+        <p class="text-slate-500 text-sm mt-1">Intenta cambiar el filtro de categoría</p>
+    </div>
+    
     <div
-      class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400"
-    ></div>
-    <p class="mt-2 text-gray-400">Cargando productos...</p>
-  </div>
-  <div id="emptyState" class="hidden p-8 text-center">
-    <p class="text-gray-500 text-lg">No se encontraron productos</p>
-  </div>
-  <div
-    id="productsGrid"
-    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-  >
-    <!-- Products will be loaded here -->
-  </div>
+        id="productsGrid"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-20"
+    >
+        <!-- Products will be loaded here -->
+    </div>
 </div>

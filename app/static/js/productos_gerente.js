@@ -206,35 +206,38 @@ class ProductosGerenteModule {
         this.dom.emptyState.classList.add('hidden');
 
         this.dom.tbodyProductos.innerHTML = productos.map(p => `
-            <tr class="hover:bg-gray-700 transition">
+            <tr class="hover:bg-slate-800/50 transition-colors border-b border-slate-700/50 last:border-0">
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <img 
-                        src="${this.escapeHtml(p.img) || 'https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'}" 
-                        alt="${this.escapeHtml(p.nombre)}"
-                        class="h-16 w-16 object-cover rounded-md border border-gray-600"
-                        onerror="this.src='https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'"
-                    >
+                    <div class="relative group">
+                        <img 
+                            src="${this.escapeHtml(p.img) || 'https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'}" 
+                            alt="${this.escapeHtml(p.nombre)}"
+                            class="h-16 w-16 object-cover rounded-xl border border-slate-700/50 shadow-lg group-hover:scale-105 transition-transform duration-200"
+                            onerror="this.src='https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'"
+                        >
+                    </div>
                 </td>
                 <td class="px-6 py-4">
                     <div class="text-sm font-medium text-white">${this.escapeHtml(p.nombre)}</div>
-                    ${p.descripcion ? `<div class="text-xs text-gray-400 truncate max-w-xs">${this.escapeHtml(p.descripcion)}</div>` : ''}
+                    ${p.descripcion ? `<div class="text-xs text-slate-400 truncate max-w-xs">${this.escapeHtml(p.descripcion)}</div>` : ''}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="text-sm text-gray-300">${this.escapeHtml(p.categoria)}</span>
+                    <span class="text-sm text-slate-300">${this.escapeHtml(p.categoria)}</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="text-sm font-semibold text-green-400">$${p.precio.toFixed(2)}</span>
+                    <span class="text-sm font-bold text-emerald-400">$${p.precio.toFixed(2)}</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     ${this.renderBadgeEstado(p.status)}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                <td class="px-6 py-4 whitespace-nowrap text-right">
                     <button 
                         onclick="productosModule.openModalEditar(${p.id})"
-                        class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded transition"
+                        class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white px-4 py-2 rounded-xl transition-all shadow-lg shadow-teal-500/20 hover:shadow-teal-500/40 font-medium"
                         title="Editar"
                     >
-                        ✏️ Editar
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        Editar
                     </button>
                 </td>
             </tr>
@@ -246,9 +249,9 @@ class ProductosGerenteModule {
      */
     renderBadgeEstado(status) {
         if (status === 'disponible') {
-            return '<span class="bg-green-900 text-green-200 text-xs font-medium px-2.5 py-0.5 rounded border border-green-700">Disponible</span>';
+            return '<span class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/30">Disponible</span>';
         }
-        return '<span class="bg-red-900 text-red-200 text-xs font-medium px-2.5 py-0.5 rounded border border-red-700">Fuera de servicio</span>';
+        return '<span class="bg-red-500/20 text-red-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-red-500/30">Fuera de servicio</span>';
     }
 
     /**

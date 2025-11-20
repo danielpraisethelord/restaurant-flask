@@ -72,30 +72,36 @@ class DescuentosGerenteModule {
         this.dom.emptyState.classList.add('hidden');
 
         this.dom.tbodyDescuentos.innerHTML = this.descuentos.map(d => `
-            <tr class="hover:bg-gray-700 transition">
+            <tr class="hover:bg-slate-800/50 transition-colors border-b border-slate-700/50 last:border-0">
                 <td class="px-6 py-4">
                     <div class="text-sm font-medium text-white">${this.escapeHtml(d.nombre)}</div>
-                    ${d.descripcion ? `<div class="text-xs text-gray-400">${this.escapeHtml(d.descripcion)}</div>` : ''}
+                    ${d.descripcion ? `<div class="text-xs text-slate-400">${this.escapeHtml(d.descripcion)}</div>` : ''}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     ${this.renderBadgeTipo(d.tipo)}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="text-sm font-semibold text-green-400">
+                    <span class="text-sm font-bold text-emerald-400">
                         ${d.tipo === 'porcentaje' ? `${d.valor}%` : `$${d.valor.toFixed(2)}`}
                     </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="text-sm text-gray-300">${this.formatAplicableA(d)}</span>
+                    <span class="text-sm text-slate-300">${this.formatAplicableA(d)}</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-xs text-gray-400">
-                        <div>Inicio: ${this.formatFecha(d.fecha_inicio)}</div>
-                        <div>Fin: ${this.formatFecha(d.fecha_fin)}</div>
+                    <div class="text-xs text-slate-400">
+                        <div class="flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            ${this.formatFecha(d.fecha_inicio)}
+                        </div>
+                        <div class="flex items-center gap-1 mt-0.5">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            ${this.formatFecha(d.fecha_fin)}
+                        </div>
                     </div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="flex items-center gap-3">
+                <td class="px-6 py-4 whitespace-nowrap text-right">
+                    <div class="flex items-center justify-end gap-3">
                         ${this.renderBadgeEstado(d.activo)}
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input 
@@ -104,7 +110,7 @@ class DescuentosGerenteModule {
                                 ${d.activo ? 'checked' : ''}
                                 onchange="descuentosModule.toggleEstado(${d.id}, ${d.activo})"
                             >
-                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-pink-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-600"></div>
+                            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500 shadow-inner"></div>
                         </label>
                     </div>
                 </td>
@@ -124,8 +130,9 @@ class DescuentosGerenteModule {
             );
 
             if (response.success) {
-                const accion = nuevoEstado ? 'activado' : 'desactivado';
-                alert(`Descuento ${accion} correctamente`);
+                // Usar una notificación toast si fuera posible, por ahora alert es funcional pero intrusivo
+                // Idealmente implementar un sistema de notificaciones global
+                // alert(`Descuento ${accion} correctamente`); 
                 await this.loadDescuentos();
             }
         } catch (error) {
@@ -141,9 +148,9 @@ class DescuentosGerenteModule {
      */
     renderBadgeTipo(tipo) {
         if (tipo === 'porcentaje') {
-            return '<span class="bg-blue-900 text-blue-200 text-xs font-medium px-2.5 py-0.5 rounded border border-blue-700">Porcentaje</span>';
+            return '<span class="bg-blue-500/20 text-blue-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-blue-500/30">Porcentaje</span>';
         }
-        return '<span class="bg-purple-900 text-purple-200 text-xs font-medium px-2.5 py-0.5 rounded border border-purple-700">Monto Fijo</span>';
+        return '<span class="bg-purple-500/20 text-purple-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-purple-500/30">Monto Fijo</span>';
     }
 
     /**
@@ -151,9 +158,9 @@ class DescuentosGerenteModule {
      */
     renderBadgeEstado(activo) {
         if (activo) {
-            return '<span class="bg-green-900 text-green-200 text-xs font-medium px-2.5 py-0.5 rounded border border-green-700">Activo</span>';
+            return '<span class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/30">Activo</span>';
         }
-        return '<span class="bg-gray-700 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded border border-gray-600">Inactivo</span>';
+        return '<span class="bg-slate-700/50 text-slate-400 text-xs font-bold px-2.5 py-0.5 rounded-full border border-slate-600/50">Inactivo</span>';
     }
 
     /**

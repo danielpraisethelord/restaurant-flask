@@ -1,111 +1,158 @@
-{% extends "layouts/dashboard_base.html" %} {% block title %}Dashboard Cajero -
-Restaurant{% endblock %} {% block navbar %}
-<div class="bg-gray-800 shadow-md border-b border-gray-700">
-  <div class="container mx-auto px-4 py-4">
-    <div class="flex justify-between items-center">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-100">Dashboard Cajero</h1>
-        {% if empleado_nombre %}
-        <p class="text-gray-400 text-sm">Bienvenido: {{ empleado_nombre }}</p>
-        {% endif %}
-      </div>
-      <div class="flex items-center gap-4">
-        <!-- Indicador de efectivo en caja -->
-        <div class="bg-gray-700 px-4 py-2 rounded-lg border border-gray-600">
-          <p class="text-xs text-gray-400 mb-1">Efectivo en caja</p>
-          <p class="text-lg font-bold text-green-400" id="cajaActualDisplay">
-            $0.00
-          </p>
-        </div>
-        <button
-          onclick="logout()"
-          class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition duration-200"
-        >
-          Cerrar Sesión
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-{% endblock %} {% block dashboard_content %}
-<!-- Tabs -->
-<div class="mb-6 border-b border-gray-700">
-  <nav class="flex space-x-4" aria-label="Tabs">
-    <button
-      class="tab-btn px-3 py-2 font-medium text-gray-300 hover:text-white border-b-2 border-transparent hover:border-blue-500 focus:outline-none"
-      data-tab="productos"
-      id="tab-productos"
-    >
-      Productos
-    </button>
-    <button
-      class="tab-btn px-3 py-2 font-medium text-gray-300 hover:text-white border-b-2 border-transparent hover:border-blue-500 focus:outline-none"
-      data-tab="orden-actual"
-      id="tab-orden-actual"
-    >
-      Orden actual
-    </button>
-    <button
-      class="tab-btn px-3 py-2 font-medium text-gray-300 hover:text-white border-b-2 border-transparent hover:border-blue-500 focus:outline-none"
-      data-tab="ordenes-guardadas"
-      id="tab-ordenes-guardadas"
-    >
-      Órdenes guardadas
-    </button>
-    <button
-      class="tab-btn px-3 py-2 font-medium text-gray-300 hover:text-white border-b-2 border-transparent hover:border-blue-500 focus:outline-none"
-      data-tab="tabla-productos"
-      id="tab-tabla-productos"
-    >
-      Vista tabla
-    </button>
-  </nav>
-</div>
+{% extends "base.html" %}
+{% block title %}Punto de Venta - Sistema POS{% endblock %}
+{% block content %}
+<div class="min-h-screen flex flex-col h-screen overflow-hidden">
+    <!-- Header -->
+    <div class="glass border-b border-white/10 p-4 z-30 backdrop-blur-xl flex-none">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="p-2 bg-indigo-500/20 rounded-xl border border-indigo-500/30">
+                    <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-white">Punto de Venta</h1>
+                    <div class="flex items-center gap-2 text-xs text-slate-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Caja Abierta</span>
+                        <span class="text-slate-600">|</span>
+                        <span id="empleadoNombreDisplay">Cajero</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Indicador de efectivo -->
+                <div class="hidden md:flex items-center gap-3 px-4 py-2 bg-slate-800/50 rounded-xl border border-slate-700/50">
+                    <div class="p-1.5 bg-emerald-500/10 rounded-lg text-emerald-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Efectivo en Caja</p>
+                        <p class="text-lg font-bold text-white" id="cajaActualDisplay">$0.00</p>
+                    </div>
+                </div>
 
-<!-- Tab Contents -->
-<div id="tab-content-productos" class="tab-content">
-  {% include "partials/_filtros_productos.html" %} {% include
-  "partials/_productos_grid.html" %}
-</div>
-<div id="tab-content-orden-actual" class="tab-content hidden">
-  {% include "partials/_orden_actual.html" %}
-</div>
-<div id="tab-content-ordenes-guardadas" class="tab-content hidden">
-  {% include "partials/_ordenes_guardadas.html" %}
-</div>
-<div id="tab-content-tabla-productos" class="tab-content hidden">
-  {% include "partials/_productos_tabla.html" %}
+                <button
+                    onclick="window.cajaModule.logout()"
+                    class="p-2 rounded-xl bg-slate-800/50 text-slate-400 hover:bg-red-500/20 hover:text-red-400 border border-slate-700/50 transition-all duration-300"
+                    title="Cerrar Caja"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                </button>
+
+                <button
+                    onclick="window.location.href='/dashboard'"
+                    class="p-2 rounded-xl bg-slate-800/50 text-slate-400 hover:bg-slate-700/50 hover:text-white border border-slate-700/50 transition-all duration-300"
+                    title="Volver al Dashboard"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="flex-1 flex overflow-hidden">
+        <!-- Left Side: Products & Navigation -->
+        <div class="flex-1 flex flex-col min-w-0 bg-slate-900/50">
+            <!-- Tabs Navigation -->
+            <div class="px-4 pt-4">
+                <div class="flex space-x-1 bg-slate-800/50 p-1 rounded-xl border border-slate-700/50">
+                    <button
+                        class="tab-btn flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 text-slate-400 hover:text-white"
+                        data-tab="productos"
+                        id="tab-productos"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        Productos
+                    </button>
+                    <button
+                        class="tab-btn flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 text-slate-400 hover:text-white"
+                        data-tab="ordenes-guardadas"
+                        id="tab-ordenes-guardadas"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                        Guardadas
+                    </button>
+                    <button
+                        class="tab-btn flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 text-slate-400 hover:text-white"
+                        data-tab="tabla-productos"
+                        id="tab-tabla-productos"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        Lista
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="flex-1 overflow-y-auto p-4 custom-scrollbar">
+                <div id="tab-content-productos" class="tab-content h-full flex flex-col">
+                    {% include "partials/_filtros_productos.html" %}
+                    <div class="flex-1 mt-4">
+                        {% include "partials/_productos_grid.html" %}
+                    </div>
+                </div>
+                <div id="tab-content-ordenes-guardadas" class="tab-content hidden h-full">
+                    {% include "partials/_ordenes_guardadas.html" %}
+                </div>
+                <div id="tab-content-tabla-productos" class="tab-content hidden h-full">
+                    {% include "partials/_productos_tabla.html" %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Current Order -->
+        <div class="w-96 flex-none bg-slate-800/80 border-l border-white/10 flex flex-col backdrop-blur-md shadow-2xl z-20">
+            {% include "partials/_orden_actual.html" %}
+        </div>
+    </div>
 </div>
 
 <!-- Modals -->
-{% include "partials/_modal_pago.html" %} {% include
-"partials/_modal_cierre_caja.html" %} {% include "partials/_modal_cliente.html"
-%} {% endblock %} {% block scripts %}
+{% include "partials/_modal_pago.html" %}
+{% include "partials/_modal_cierre_caja.html" %}
+{% include "partials/_modal_cliente.html" %}
+
+<!-- Scripts -->
 <script src="{{ url_for('static', filename='js/apiClient.js') }}"></script>
 <script src="{{ url_for('static', filename='js/productos.js') }}"></script>
 <script src="{{ url_for('static', filename='js/ordenes.js') }}"></script>
 <script src="{{ url_for('static', filename='js/caja.js') }}"></script>
 <script src="{{ url_for('static', filename='js/clientes_module.js') }}"></script>
 <script src="{{ url_for('static', filename='js/productos_cajero_refactored.js') }}"></script>
+
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const tabs = document.querySelectorAll(".tab-btn");
-    const contents = document.querySelectorAll(".tab-content");
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabs = document.querySelectorAll(".tab-btn");
+        const contents = document.querySelectorAll(".tab-content");
 
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", function () {
-        tabs.forEach((t) =>
-          t.classList.remove("border-blue-500", "text-white")
-        );
-        contents.forEach((c) => c.classList.add("hidden"));
-        tab.classList.add("border-blue-500", "text-white");
-        document
-          .getElementById("tab-content-" + tab.dataset.tab)
-          .classList.remove("hidden");
-      });
+        // Función para cambiar pestaña
+        function switchTab(tabId) {
+            tabs.forEach((t) => {
+                if (t.dataset.tab === tabId) {
+                    t.classList.add("bg-white", "text-slate-900", "shadow-sm");
+                    t.classList.remove("text-slate-400", "hover:text-white");
+                } else {
+                    t.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+                    t.classList.add("text-slate-400", "hover:text-white");
+                }
+            });
+
+            contents.forEach((c) => c.classList.add("hidden"));
+            document.getElementById("tab-content-" + tabId).classList.remove("hidden");
+        }
+
+        tabs.forEach((tab) => {
+            tab.addEventListener("click", function () {
+                switchTab(this.dataset.tab);
+            });
+        });
+
+        // Activar pestaña inicial
+        switchTab("productos");
     });
-
-    document.getElementById("tab-productos").click();
-  });
 </script>
 {% endblock %}

@@ -36,6 +36,9 @@ class CajaModule {
   /**
    * Renderiza los datos del cierre de caja
    */
+  /**
+   * Renderiza los datos del cierre de caja
+   */
   renderCierreCaja(data) {
     const cajaInicio = document.getElementById("cajaInicio");
     const cajaFinal = document.getElementById("cajaFinal");
@@ -45,17 +48,31 @@ class CajaModule {
     if (cajaFinal) cajaFinal.textContent = data.monto_final.toFixed(2);
 
     if (tbody) {
-      tbody.innerHTML = data.ordenes
-        .map(
-          (o, idx) => `
-        <tr>
-          <td class="px-2 py-1">${idx + 1}</td>
-          <td class="px-2 py-1">$${(o.total || 0).toFixed(2)}</td>
-          <td class="px-2 py-1">${this.formatFecha(o.fecha)}</td>
-        </tr>
-      `
-        )
-        .join("");
+      if (data.ordenes.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="px-4 py-8 text-center text-slate-500">
+                    <p>No hay órdenes registradas en este turno</p>
+                </td>
+            </tr>
+        `;
+      } else {
+        tbody.innerHTML = data.ordenes
+          .map(
+            (o, idx) => `
+          <tr class="hover:bg-slate-800/30 transition-colors">
+            <td class="px-4 py-3 text-slate-300">#${idx + 1}</td>
+            <td class="px-4 py-3 font-medium text-emerald-400">$${(
+              o.total || 0
+            ).toFixed(2)}</td>
+            <td class="px-4 py-3 text-slate-400 text-xs">${this.formatFecha(
+              o.fecha
+            )}</td>
+          </tr>
+        `
+          )
+          .join("");
+      }
     }
   }
 
@@ -64,8 +81,8 @@ class CajaModule {
    */
   formatFecha(fecha) {
     if (!fecha) return "";
-    const parts = fecha.split("T");
-    return parts[0] + " " + (parts[1] || "");
+    const date = new Date(fecha);
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
   /**
@@ -98,14 +115,24 @@ class CajaModule {
     // Remover el atributo onclick para evitar conflictos
     btn.removeAttribute("onclick");
 
+    // Reset classes
+    btn.className =
+      "px-4 py-2 rounded-xl text-white transition-colors shadow-lg font-bold flex items-center gap-2";
+
     if (this.cierreCajaEsLogout) {
-      btn.textContent = "Confirmar cierre y salir";
+      btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg> Confirmar y Salir`;
+      btn.classList.add("bg-red-600", "hover:bg-red-500", "shadow-red-500/20");
       btn.onclick = async (e) => {
         e.preventDefault();
         await this.confirmarCierreCajaYSalir();
       };
     } else {
-      btn.textContent = "Confirmar cierre";
+      btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Confirmar Cierre`;
+      btn.classList.add(
+        "bg-purple-600",
+        "hover:bg-purple-500",
+        "shadow-purple-500/20"
+      );
       btn.onclick = async (e) => {
         e.preventDefault();
         await this.confirmarCierreCaja();
@@ -177,6 +204,7 @@ class CajaModule {
    * Logout con cierre de caja
    */
   async logout() {
+    // Solo abre el modal, el cierre de sesión se hace después de confirmar
     await this.abrirCierreCaja(true);
   }
 }

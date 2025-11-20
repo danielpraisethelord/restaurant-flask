@@ -76,26 +76,32 @@ class ClientesModule {
   /**
    * Actualizar UI con cliente seleccionado
    */
+  /**
+   * Actualizar UI con cliente seleccionado
+   */
   actualizarUIClienteSeleccionado() {
     const container = document.getElementById("cliente-seleccionado-container");
     if (!container) return;
 
     if (this.clienteSeleccionado) {
       container.innerHTML = `
-        <div class="flex items-center justify-between bg-blue-100 text-blue-800 rounded px-3 py-2 mb-2">
-          <div>
-            <strong>Cliente:</strong> ${this.clienteSeleccionado.nombre}
-            ${
-              this.clienteSeleccionado.correo
-                ? `<br><small>${this.clienteSeleccionado.correo}</small>`
-                : ""
-            }
-            <br><small class="text-gray-600">Puntos: ${
-              this.clienteSeleccionado.puntos || 0
-            }</small>
+        <div class="flex items-center justify-between bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3 animate-fade-in">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7"></path></svg>
+            </div>
+            <div>
+                <p class="text-white font-medium text-sm">${this.clienteSeleccionado.nombre}</p>
+                ${
+                  this.clienteSeleccionado.correo
+                    ? `<p class="text-xs text-slate-400">${this.clienteSeleccionado.correo}</p>`
+                    : ""
+                }
+                <p class="text-xs text-indigo-300 font-medium mt-0.5">Puntos: ${this.clienteSeleccionado.puntos || 0}</p>
+            </div>
           </div>
-          <button id="btnLimpiarCliente" class="ml-2 text-red-500 hover:text-red-700">
-            &times;
+          <button id="btnLimpiarCliente" class="p-2 text-slate-400 hover:text-red-400 transition-colors rounded-lg hover:bg-red-500/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
       `;
@@ -108,9 +114,11 @@ class ClientesModule {
       }
     } else {
       container.innerHTML = `
-        <button id="btnAgregarCliente" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-          Agregar Cliente
+        <button id="btnAgregarCliente" class="w-full py-3 px-4 rounded-xl border-2 border-dashed border-slate-700 text-slate-400 hover:border-indigo-500 hover:text-indigo-400 hover:bg-indigo-500/5 transition-all duration-300 flex items-center justify-center gap-2 group">
+          <div class="p-1 rounded-full bg-slate-800 group-hover:bg-indigo-500/20 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+          </div>
+          <span class="font-medium">Asignar Cliente</span>
         </button>
       `;
       // Agregar event listener al botón de agregar
@@ -126,7 +134,14 @@ class ClientesModule {
    */
   mostrarModalCliente() {
     const modal = document.getElementById("modalCliente");
-    if (modal) modal.classList.remove("hidden");
+    if (modal) {
+        modal.classList.remove("hidden");
+        // Focus input
+        setTimeout(() => {
+            const input = document.getElementById("busquedaCliente");
+            if(input) input.focus();
+        }, 100);
+    }
   }
 
   /**
@@ -163,21 +178,21 @@ class ClientesModule {
 
       if (termino.length < 2) {
         resultadosContainer.innerHTML =
-          '<p class="text-gray-500">Escribe al menos 2 caracteres para buscar...</p>';
+          '<div class="flex flex-col items-center justify-center h-full text-slate-500 py-4"><svg class="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg><p class="text-sm">Escribe al menos 2 caracteres...</p></div>';
         return;
       }
 
       timeoutId = setTimeout(async () => {
         try {
           resultadosContainer.innerHTML =
-            '<p class="text-gray-500">Buscando...</p>';
+            '<div class="flex justify-center py-4"><div class="animate-spin rounded-full h-6 w-6 border-2 border-blue-500 border-t-transparent"></div></div>';
           const respuesta = await this.buscarClientes(termino);
           const clientes = respuesta.clientes || [];
           console.log("Clientes obtenidos para mostrar:", clientes);
           this.mostrarResultadosBusqueda(clientes);
         } catch (error) {
           resultadosContainer.innerHTML =
-            '<p class="text-red-500">Error al buscar clientes</p>';
+            '<p class="text-red-400 text-center py-2 text-sm">Error al buscar clientes</p>';
         }
       }, 300);
     });
@@ -193,26 +208,33 @@ class ClientesModule {
 
     if (!clientes || clientes.length === 0) {
       resultadosContainer.innerHTML =
-        '<p class="text-gray-500">No se encontraron clientes</p>';
+        '<div class="text-center py-4 text-slate-500"><p class="text-sm">No se encontraron clientes</p></div>';
       return;
     }
 
     const html = clientes
       .map(
         (cliente) => `
-          <div class="border rounded p-2 mb-2 cursor-pointer hover:bg-blue-50" data-cliente-id="${
+          <div class="group flex items-center justify-between p-3 rounded-xl hover:bg-slate-800/50 border border-transparent hover:border-slate-700 transition-all cursor-pointer mb-2" data-cliente-id="${
             cliente.id
           }" data-cliente-nombre="${cliente.nombre}" data-cliente-correo="${
           cliente.correo || ""
         }" data-cliente-puntos="${cliente.puntos || 0}">
-            <div>
-              <strong>${cliente.nombre}</strong>
-              ${
-                cliente.correo
-                  ? `<br><small class="text-gray-600">${cliente.correo}</small>`
-                  : ""
-              }
-              <span class="ml-2 text-blue-600">${cliente.puntos || 0} pts</span>
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 group-hover:bg-blue-500/20 group-hover:text-blue-400 transition-colors">
+                    <span class="font-bold text-xs">${cliente.nombre.charAt(0).toUpperCase()}</span>
+                </div>
+                <div>
+                    <p class="text-white font-medium text-sm">${cliente.nombre}</p>
+                    ${
+                        cliente.correo
+                        ? `<p class="text-xs text-slate-400">${cliente.correo}</p>`
+                        : ""
+                    }
+                </div>
+            </div>
+            <div class="text-right">
+                <span class="text-xs font-medium text-blue-400 bg-blue-500/10 px-2 py-1 rounded-lg">${cliente.puntos || 0} pts</span>
             </div>
           </div>
         `
@@ -248,9 +270,10 @@ class ClientesModule {
 
     try {
       const btnSubmit = form.querySelector('button[type="submit"]');
+      const originalContent = btnSubmit.innerHTML;
       btnSubmit.disabled = true;
       btnSubmit.innerHTML =
-        '<span class="animate-spin mr-2">⏳</span> Creando...';
+        '<div class="flex items-center gap-2"><div class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div><span>Creando...</span></div>';
 
       const respuesta = await this.crearCliente(datos);
       const cliente = respuesta.cliente;
@@ -259,15 +282,18 @@ class ClientesModule {
       this.ocultarModalCliente();
       form.reset();
 
-      alert("Cliente creado exitosamente");
+      // TODO: Use flash message instead of alert
+      // alert("Cliente creado exitosamente");
     } catch (error) {
       alert(
         "Error al crear cliente: " + (error.message || "Error desconocido")
       );
     } finally {
       const btnSubmit = form.querySelector('button[type="submit"]');
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = '<i class="fas fa-save"></i> Crear Cliente';
+      if(btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg> Crear Cliente';
+      }
     }
   }
 

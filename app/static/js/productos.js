@@ -181,28 +181,32 @@ class ProductosModule {
     const precioConDescuento = producto.precio - montoDescuento;
 
     return `
-      <div class="bg-gray-900 border border-gray-700 rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden ${
-        !isDisponible ? "opacity-60" : ""
+      <div class="glass-card group overflow-hidden hover:scale-[1.02] transition-all duration-300 ${
+        !isDisponible ? "opacity-60 grayscale" : ""
       }">
-        <div class="relative">
+        <div class="relative h-48 overflow-hidden">
           <img
             src="${producto.img || defaultImg}"
             alt="${producto.nombre}"
-            class="w-full h-48 object-cover"
+            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
             onerror="this.src='${defaultImg}'"
           />
-          <span class="absolute top-2 right-2 px-2 py-1 text-xs font-semibold rounded-full ${
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent opacity-60"></div>
+          
+          <span class="absolute top-3 right-3 px-2.5 py-1 text-xs font-bold rounded-lg backdrop-blur-md border ${
             isDisponible
-              ? "bg-green-900 text-green-300"
-              : "bg-red-900 text-red-300"
+              ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+              : "bg-red-500/20 text-red-300 border-red-500/30"
           }">
-            ${isDisponible ? "Disponible" : "Fuera de servicio"}
+            ${isDisponible ? "Disponible" : "Agotado"}
           </span>
+          
           ${
             descuento
               ? `
-          <span class="absolute top-2 left-2 px-2 py-1 text-xs font-bold rounded-full bg-yellow-500 text-yellow-900 flex items-center gap-1 shadow-lg">
-            🏷️ ${
+          <span class="absolute top-3 left-3 px-2.5 py-1 text-xs font-bold rounded-lg backdrop-blur-md bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1 shadow-lg">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+            ${
               descuento.tipo === "porcentaje"
                 ? `-${descuento.valor}%`
                 : `-$${descuento.valor.toFixed(2)}`
@@ -212,38 +216,50 @@ class ProductosModule {
               : ""
           }
         </div>
-        <div class="p-4">
-          <h3 class="text-lg font-semibold text-gray-100 mb-2">${
-            producto.nombre
-          }</h3>
-          <p class="text-sm text-gray-400 mb-2">${producto.categoria}</p>
-          <p class="text-sm text-gray-300 mb-3 line-clamp-2">${
-            producto.descripcion || "Sin descripción"
-          }</p>
-          <div class="flex justify-between items-center">
-            ${
-              descuento
-                ? `
-            <div class="flex flex-col">
-              <span class="text-sm text-gray-500 line-through">$${producto.precio.toFixed(
-                2
-              )}</span>
-              <span class="text-xl font-bold text-green-400">$${precioConDescuento.toFixed(
-                2
-              )}</span>
+        
+        <div class="p-4 relative">
+          <div class="mb-3">
+            <div class="flex justify-between items-start gap-2 mb-1">
+                <h3 class="text-lg font-bold text-white leading-tight group-hover:text-indigo-400 transition-colors">${
+                    producto.nombre
+                }</h3>
             </div>
-            `
-                : `
-            <span class="text-xl font-bold text-gray-100">$${producto.precio.toFixed(
-              2
-            )}</span>
-            `
-            }
+            <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">${producto.categoria}</p>
+          </div>
+          
+          <p class="text-sm text-slate-400 mb-4 line-clamp-2 min-h-[2.5em]">${
+            producto.descripcion || "Sin descripción disponible"
+          }</p>
+          
+          <div class="flex justify-between items-end pt-3 border-t border-white/5">
+            <div class="flex flex-col">
+              ${
+                descuento
+                  ? `
+              <span class="text-xs text-slate-500 line-through mb-0.5">$${producto.precio.toFixed(
+                2
+              )}</span>
+              <span class="text-xl font-bold text-emerald-400">$${precioConDescuento.toFixed(
+                2
+              )}</span>
+              `
+                  : `
+              <span class="text-xs text-slate-500 mb-0.5">Precio</span>
+              <span class="text-xl font-bold text-white">$${producto.precio.toFixed(
+                2
+              )}</span>
+              `
+              }
+            </div>
+            
             <button 
-              class="ml-2 bg-blue-700 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm font-semibold transition duration-200" 
+              class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center transition-all duration-200 shadow-lg shadow-indigo-500/20 hover:scale-110 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100" 
               onclick="window.ordenesModule.addToOrder(${producto.id})" 
               ${!isDisponible ? "disabled" : ""}
-            >Agregar</button>
+              title="Agregar a la orden"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            </button>
           </div>
         </div>
       </div>
@@ -265,22 +281,26 @@ class ProductosModule {
     const precioConDescuento = producto.precio - montoDescuento;
 
     return `
-      <tr class="hover:bg-gray-700 ${!isDisponible ? "opacity-60" : ""}">
+      <tr class="hover:bg-slate-800/30 transition-colors ${!isDisponible ? "opacity-60" : ""}">
         <td class="px-6 py-4 whitespace-nowrap">
-          <img
-            src="${producto.img || defaultImg}"
-            alt="${producto.nombre}"
-            class="h-16 w-16 object-cover rounded-lg"
-            onerror="this.src='${defaultImg}'"
-          />
+          <div class="h-12 w-12 rounded-lg overflow-hidden border border-slate-700/50">
+            <img
+                src="${producto.img || defaultImg}"
+                alt="${producto.nombre}"
+                class="h-full w-full object-cover"
+                onerror="this.src='${defaultImg}'"
+            />
+          </div>
         </td>
         <td class="px-6 py-4 whitespace-nowrap">
-          <div class="text-sm font-medium text-gray-100">${
+          <div class="text-sm font-bold text-white">${
             producto.nombre
           }</div>
           ${
             descuento
-              ? `<span class="text-xs text-yellow-400">🏷️ ${
+              ? `<span class="inline-flex items-center gap-1 text-xs text-amber-400 mt-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                  ${
                   descuento.tipo === "porcentaje"
                     ? `-${descuento.valor}%`
                     : `-$${descuento.valor.toFixed(2)}`
@@ -289,37 +309,39 @@ class ProductosModule {
           }
         </td>
         <td class="px-6 py-4 whitespace-nowrap">
-          <div class="text-sm text-gray-400">${producto.categoria}</div>
+          <span class="px-2 py-1 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 border border-slate-700">${producto.categoria}</span>
         </td>
         <td class="px-6 py-4 whitespace-nowrap">
           ${
             descuento
               ? `
-          <div class="text-sm text-gray-500 line-through">$${producto.precio.toFixed(
-            2
-          )}</div>
-          <div class="text-sm font-semibold text-green-400">$${precioConDescuento.toFixed(
-            2
-          )}</div>
+          <div class="flex flex-col">
+            <span class="text-xs text-slate-500 line-through">$${producto.precio.toFixed(
+                2
+            )}</span>
+            <span class="text-sm font-bold text-emerald-400">$${precioConDescuento.toFixed(
+                2
+            )}</span>
+          </div>
           `
               : `
-          <div class="text-sm font-semibold text-gray-100">$${producto.precio.toFixed(
+          <div class="text-sm font-bold text-white">$${producto.precio.toFixed(
             2
           )}</div>
           `
           }
         </td>
         <td class="px-6 py-4 whitespace-nowrap">
-          <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+          <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-lg border ${
             isDisponible
-              ? "bg-green-900 text-green-300"
-              : "bg-red-900 text-red-300"
+              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+              : "bg-red-500/10 text-red-400 border-red-500/20"
           }">
-            ${isDisponible ? "Disponible" : "Fuera de servicio"}
+            ${isDisponible ? "Disponible" : "Agotado"}
           </span>
         </td>
         <td class="px-6 py-4">
-          <div class="text-sm text-gray-300 max-w-xs truncate">${
+          <div class="text-sm text-slate-400 max-w-xs truncate">${
             producto.descripcion || "Sin descripción"
           }</div>
         </td>

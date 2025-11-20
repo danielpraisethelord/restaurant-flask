@@ -1,20 +1,62 @@
-<div class="bg-gray-800 rounded-lg shadow-md border border-gray-700 p-6 mt-6">
-  <h2 class="text-lg font-semibold text-gray-100 mb-4">Orden actual</h2>
+<div class="flex-1 flex flex-col h-full">
+    <!-- Header -->
+    <div class="p-4 border-b border-white/10 bg-slate-900/30">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+            Orden Actual
+        </h2>
+    </div>
 
-  <!-- Selector de Cliente -->
-  <div id="cliente-seleccionado-container" class="mb-4">
-    <!-- Se llenará dinámicamente con JS -->
-  </div>
+    <!-- Cliente Selector -->
+    <div id="cliente-seleccionado-container" class="p-4 border-b border-white/5">
+        <!-- Se llenará dinámicamente con JS -->
+    </div>
 
-  <div id="currentOrderList" class="mb-4">
-    <p class="text-gray-400">No hay productos en la orden.</p>
-  </div>
-  <button
-    id="saveOrderBtn"
-    onclick="saveOrder()"
-    class="bg-blue-700 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded transition duration-200 disabled:bg-gray-700 disabled:text-gray-400"
-    disabled
-  >
-    Guardar orden
-  </button>
+    <!-- Order List -->
+    <div id="currentOrderList" class="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar">
+        <div class="flex flex-col items-center justify-center h-full text-slate-500">
+            <svg class="w-12 h-12 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            <p class="text-sm">No hay productos en la orden</p>
+        </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="p-4 bg-slate-900/50 border-t border-white/10 space-y-3">
+        <!-- Totals -->
+        <div class="space-y-1 mb-2">
+            <div class="flex justify-between text-sm text-slate-400">
+                <span>Subtotal</span>
+                <span id="subtotalDisplay">$0.00</span>
+            </div>
+            <div class="flex justify-between text-sm text-slate-400">
+                <span>Impuestos</span>
+                <span id="impuestosDisplay">$0.00</span>
+            </div>
+            <div class="flex justify-between text-xl font-bold text-white pt-2 border-t border-white/10">
+                <span>Total</span>
+                <span id="totalDisplay" class="text-emerald-400">$0.00</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <button
+                id="saveOrderBtn"
+                onclick="saveOrder()"
+                class="w-full py-3 px-4 rounded-xl bg-slate-700 text-white font-medium hover:bg-slate-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                disabled
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                Guardar
+            </button>
+            <button
+                id="payOrderBtn"
+                onclick="openPaymentModal()"
+                class="w-full py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 shadow-lg shadow-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                disabled
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                Pagar
+            </button>
+        </div>
+    </div>
 </div>

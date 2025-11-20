@@ -1,68 +1,97 @@
 <div
   id="modalPago"
-  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+  class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50 hidden transition-opacity duration-300"
 >
   <div
-    class="bg-gray-800 rounded-lg p-6 w-full max-w-sm border border-gray-700"
+    class="glass-card w-full max-w-md p-0 overflow-hidden animate-slide-up"
   >
-    <h3 class="text-lg font-semibold text-gray-100 mb-4">Pago en efectivo</h3>
-
-    <!-- Sección de Puntos (solo visible si hay cliente) -->
-    <div
-      id="seccionPuntos"
-      class="hidden mb-4 p-3 bg-gray-900 rounded border border-gray-700"
-    >
-      <div class="text-sm text-gray-300 mb-2">
-        Puntos disponibles:
-        <span id="puntosDisponibles" class="font-bold text-green-400">0</span>
-      </div>
-      <label class="block text-gray-300 text-sm mb-1"
-        >Puntos a usar (1 punto = $1):</label
-      >
-      <input
-        id="inputPuntosAUsar"
-        type="number"
-        min="0"
-        value="0"
-        class="w-full px-3 py-2 rounded bg-gray-800 border border-gray-600 text-gray-100 mb-2"
-      />
-      <div class="text-sm text-yellow-400">
-        Descuento: -$<span id="descuentoPuntos">0.00</span>
-      </div>
+    <div class="p-6 border-b border-white/10 bg-slate-800/50 flex justify-between items-center">
+        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+            <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            Procesar Pago
+        </h3>
+        <button onclick="cerrarModalPago()" class="text-slate-400 hover:text-white transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
     </div>
 
-    <!-- Total original y con descuento -->
-    <div class="mb-2 text-gray-400 text-sm">
-      Total original: $<span id="modalTotalOriginal"></span>
-    </div>
-    <div class="mb-3 text-gray-100 text-lg font-semibold">
-      Total a pagar: $<span id="modalTotal"></span>
+    <div class="p-6 space-y-6">
+        <!-- Sección de Puntos -->
+        <div
+          id="seccionPuntos"
+          class="hidden p-4 bg-indigo-500/10 rounded-xl border border-indigo-500/20"
+        >
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-sm text-indigo-300 font-medium">Puntos disponibles</span>
+            <span id="puntosDisponibles" class="px-2 py-1 bg-indigo-500/20 rounded text-indigo-300 font-bold text-sm">0</span>
+          </div>
+          
+          <div class="space-y-2">
+              <label class="block text-slate-300 text-xs uppercase tracking-wider font-medium">Usar Puntos (1 pt = $1)</label>
+              <div class="flex gap-2">
+                  <input
+                    id="inputPuntosAUsar"
+                    type="number"
+                    min="0"
+                    value="0"
+                    class="flex-1 bg-slate-900/50 text-white px-3 py-2 rounded-lg border border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
+                  />
+                  <div class="px-3 py-2 bg-slate-800/50 rounded-lg border border-slate-700/50 flex items-center text-yellow-400 font-medium text-sm">
+                    -$<span id="descuentoPuntos">0.00</span>
+                  </div>
+              </div>
+          </div>
+        </div>
+
+        <!-- Totales -->
+        <div class="space-y-2 bg-slate-800/30 p-4 rounded-xl border border-slate-700/30">
+            <div class="flex justify-between text-slate-400 text-sm">
+                <span>Total Original</span>
+                <span>$<span id="modalTotalOriginal">0.00</span></span>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-slate-700/50">
+                <span class="text-white font-bold text-lg">Total a Pagar</span>
+                <span class="text-emerald-400 font-bold text-2xl">$<span id="modalTotal">0.00</span></span>
+            </div>
+        </div>
+
+        <!-- Pago Input -->
+        <div>
+            <label class="block text-slate-300 text-sm font-medium mb-2">Monto Recibido</label>
+            <div class="relative">
+                <span class="absolute left-4 top-3.5 text-slate-500 text-lg">$</span>
+                <input
+                  id="modalConCuanto"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  class="w-full bg-slate-900/50 text-white pl-8 pr-4 py-3 rounded-xl border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all text-lg font-bold"
+                  placeholder="0.00"
+                />
+            </div>
+        </div>
+        
+        <!-- Cambio -->
+        <div class="flex justify-between items-center p-4 bg-slate-800/50 rounded-xl border border-slate-700/50">
+            <span class="text-slate-400 font-medium">Cambio</span>
+            <span class="text-white font-bold text-xl">$<span id="modalCambio">0.00</span></span>
+        </div>
     </div>
 
-    <label class="block text-gray-300 mb-1">¿Con cuánto paga?</label>
-    <input
-      id="modalConCuanto"
-      type="number"
-      min="0"
-      step="0.01"
-      class="w-full px-3 py-2 rounded bg-gray-900 border border-gray-700 text-gray-100 mb-2"
-    />
-    <div class="mb-4 text-gray-400">
-      Cambio: $<span id="modalCambio">0.00</span>
-    </div>
-    <div class="flex justify-end gap-2">
+    <div class="p-6 border-t border-white/10 bg-slate-800/50 flex justify-end gap-3">
       <button
         onclick="cerrarModalPago()"
-        class="px-4 py-2 rounded bg-gray-700 text-gray-200"
+        class="px-4 py-3 rounded-xl bg-slate-700 text-white hover:bg-slate-600 transition-colors font-medium"
       >
         Cancelar
       </button>
       <button
         id="btnConfirmarPago"
         onclick="confirmarPago()"
-        class="px-4 py-2 rounded bg-green-700 text-white font-semibold"
+        class="px-6 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-colors shadow-lg shadow-emerald-500/20 font-bold flex items-center gap-2"
       >
-        Confirmar
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        Confirmar Pago
       </button>
     </div>
   </div>

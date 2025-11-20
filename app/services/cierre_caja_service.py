@@ -38,46 +38,41 @@ class CierreCajaService:
 
         try:
             # Crear el cierre de caja
+            print("=" * 80)
+            print(f"🔵 INICIANDO CIERRE DE CAJA")
+            print(f"Empleado: {empleado}")
+            print(f"Monto inicial: {monto_inicial}")
+            print(f"Monto final: {monto_final}")
+            print(f"Total órdenes: {len(ordenes)}")
+            print(f"Session ID: {caja_session_id}")
+            print("=" * 80)
+            
             cierre = self.repo.create_cierre(
                 empleado, monto_inicial, monto_final, len(ordenes), caja_session_id
             )
+            print(f"✅ Cierre creado en memoria con ID: {cierre.id}")
+            print(f"   - empleado: {cierre.empleado}")
+            print(f"   - monto_inicial: {cierre.monto_inicial}")
+            print(f"   - monto_final: {cierre.monto_final}")
+            print(f"   - total_ordenes: {cierre.total_ordenes}")
+            print(f"   - session_id: {cierre.session_id}")
 
-            # Actualizar las órdenes en la BD para asociarlas con este cierre
-            # Solo las órdenes pagadas
-            ordenes_pagadas = [o for o in ordenes if o.get("pagada")]
-            for orden_data in ordenes_pagadas:
-                # Buscar orden en BD por empleado, total y fecha
-                total = orden_data.get("total") or sum(
-                    p["precio"] * p["cantidad"] for p in orden_data.get("productos", [])
-                )
-                fecha = orden_data.get("fecha")
-                if fecha:
-                    # Actualizar cierre_caja_id en la orden
-                    db.session.execute(
-                        text(
-                            """
-                            UPDATE ordenes 
-                            SET cierre_caja_id = :cierre_id 
-                            WHERE empleado = :empleado 
-                            AND total = :total 
-                            AND fecha::text LIKE :fecha
-                            AND cierre_caja_id IS NULL
-                            LIMIT 1
-                        """
-                        ),
-                        {
-                            "cierre_id": cierre.id,
-                            "empleado": empleado,
-                            "total": total,
-                            "fecha": fecha[:19] + "%",  # Match sin microsegundos
-                        },
-                    )
-
+            print("🔵 Haciendo commit a la base de datos...")
             db.session.commit()
+            print(f"✅ COMMIT EXITOSO - Cierre de caja {cierre.id} guardado en BD")
+            print("=" * 80)
 
             return {"success": True, "cierre_id": cierre.id}, 200
         except Exception as e:
+            print("=" * 80)
+            print(f"❌ ERROR AL GUARDAR CIERRE DE CAJA")
+            print(f"Error: {str(e)}")
+            print(f"Tipo: {type(e).__name__}")
+            import traceback
+            traceback.print_exc()
+            print("=" * 80)
             db.session.rollback()
+            logging.error(f"Error al guardar cierre: {str(e)}", exc_info=True)
             return {
                 "success": False,
                 "message": f"Error al guardar cierre: {str(e)}",
@@ -119,9 +114,16 @@ class CierreCajaService:
                 for o in ordenes:
                     # Calcula el total si no existe
                     if "total" not in o or not o["total"]:
-                        o["total"] = sum(
-                            p["precio"] * p["cantidad"] for p in o.get("productos", [])
-                        )
+                        try:
+                            o["total"] = sum(
+                                p.get("precio", 0) * p.get("cantidad", 0)
+                                for p in o.get("productos", [])
+                            )
+                        except (TypeError, KeyError) as e:
+                            logging.warning(
+                                f"Error calculando total de orden: {e}, orden: {o}"
+                            )
+                            o["total"] = 0
 
         return {
             "success": True,

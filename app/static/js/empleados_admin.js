@@ -24,6 +24,8 @@ class EmpleadosAdminModule {
 
             // Modal
             modalEmpleado: document.getElementById('modalEmpleado'),
+            modalBackdrop: document.getElementById('modalBackdrop'),
+            modalPanel: document.getElementById('modalPanel'),
             modalTitle: document.getElementById('modalTitle'),
             formEmpleado: document.getElementById('formEmpleado'),
             btnCerrarModal: document.getElementById('btnCerrarModal'),
@@ -78,7 +80,7 @@ class EmpleadosAdminModule {
 
         // Cerrar modal al hacer click fuera
         this.dom.modalEmpleado.addEventListener('click', (e) => {
-            if (e.target === this.dom.modalEmpleado) {
+            if (e.target === this.dom.modalEmpleado || e.target === this.dom.modalBackdrop) {
                 this.closeModal();
             }
         });
@@ -93,7 +95,7 @@ class EmpleadosAdminModule {
             await this.loadEmpleados();
         } catch (error) {
             console.error('Error al cargar datos:', error);
-            alert('Error al cargar los datos. Por favor recarga la página.');
+            // alert('Error al cargar los datos. Por favor recarga la página.');
         } finally {
             this.showLoading(false);
         }
@@ -129,7 +131,7 @@ class EmpleadosAdminModule {
         this.dom.emptyState.classList.add('hidden');
 
         this.dom.tbodyEmpleados.innerHTML = this.empleados.map(e => `
-            <tr class="hover:bg-gray-700 transition">
+            <tr class="hover:bg-slate-800/30 transition-colors group">
                 <td class="px-6 py-4">
                     <div class="text-sm font-medium text-white">${this.escapeHtml(e.nombre)}</div>
                 </td>
@@ -137,23 +139,23 @@ class EmpleadosAdminModule {
                     ${this.renderBadgeRol(e.rol)}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="font-mono text-lg text-blue-300 tracking-wider">${this.escapeHtml(e.codigo)}</span>
+                    <span class="font-mono text-lg text-indigo-300 tracking-wider bg-indigo-500/10 px-2 py-1 rounded-lg border border-indigo-500/20">${this.escapeHtml(e.codigo)}</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm">
-                    <div class="flex gap-2">
+                    <div class="flex gap-2 opacity-70 group-hover:opacity-100 transition-opacity">
                         <button 
                             onclick="empleadosModule.openModalEditar(${e.id})"
-                            class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded transition"
+                            class="p-1.5 rounded-lg text-blue-400 hover:bg-blue-400/10 transition-colors"
                             title="Editar"
                         >
-                            ✏️
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                         </button>
                         <button 
                             onclick="empleadosModule.eliminarEmpleado(${e.id}, '${this.escapeHtml(e.nombre)}')"
-                            class="bg-red-600 hover:bg-red-500 text-white px-3 py-1 rounded transition"
+                            class="p-1.5 rounded-lg text-red-400 hover:bg-red-400/10 transition-colors"
                             title="Eliminar"
                         >
-                            🗑️
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         </button>
                     </div>
                 </td>
@@ -166,9 +168,10 @@ class EmpleadosAdminModule {
      */
     renderBadgeRol(rol) {
         const badges = {
-            'administrador': '<span class="bg-red-900 text-red-200 text-xs font-medium px-2.5 py-0.5 rounded border border-red-700">Administrador</span>',
-            'gerente': '<span class="bg-blue-900 text-blue-200 text-xs font-medium px-2.5 py-0.5 rounded border border-blue-700">Gerente</span>',
-            'cajero': '<span class="bg-green-900 text-green-200 text-xs font-medium px-2.5 py-0.5 rounded border border-green-700">Cajero</span>'
+            'administrador': '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">Administrador</span>',
+            'gerente': '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">Gerente</span>',
+            'cajero': '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Cajero</span>',
+            'cocinero': '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 text-orange-400 border border-orange-500/20">Cocinero</span>'
         };
         return badges[rol] || rol;
     }
@@ -231,11 +234,11 @@ class EmpleadosAdminModule {
             const response = await this.apiClient.post('/empleados/generar-pin');
             if (response.success) {
                 // Animación de cambio
-                this.dom.inputCodigo.classList.add('animate-pulse');
+                this.dom.inputCodigo.classList.add('animate-pulse', 'text-indigo-400');
                 this.dom.inputCodigo.value = response.pin;
                 
                 setTimeout(() => {
-                    this.dom.inputCodigo.classList.remove('animate-pulse');
+                    this.dom.inputCodigo.classList.remove('animate-pulse', 'text-indigo-400');
                 }, 500);
             }
         } catch (error) {
@@ -323,7 +326,7 @@ class EmpleadosAdminModule {
             }
 
             if (response.success) {
-                alert(this.modoEdicion ? 'Empleado actualizado correctamente' : 'Empleado creado correctamente');
+                // alert(this.modoEdicion ? 'Empleado actualizado correctamente' : 'Empleado creado correctamente');
                 this.closeModal();
                 await this.loadEmpleados();
             } else {
@@ -357,7 +360,7 @@ class EmpleadosAdminModule {
         try {
             const response = await this.apiClient.delete(`/empleados/${empleadoId}`);
             if (response.success) {
-                alert('Empleado eliminado correctamente');
+                // alert('Empleado eliminado correctamente');
                 await this.loadEmpleados();
             }
         } catch (error) {
@@ -371,11 +374,21 @@ class EmpleadosAdminModule {
      */
     showModal() {
         this.dom.modalEmpleado.classList.remove('hidden');
+        // Animations
+        setTimeout(() => {
+            this.dom.modalBackdrop.classList.remove('opacity-0');
+            this.dom.modalPanel.classList.remove('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+        }, 10);
     }
 
     closeModal() {
-        this.dom.modalEmpleado.classList.add('hidden');
-        this.resetForm();
+        this.dom.modalBackdrop.classList.add('opacity-0');
+        this.dom.modalPanel.classList.add('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+
+        setTimeout(() => {
+            this.dom.modalEmpleado.classList.add('hidden');
+            this.resetForm();
+        }, 300);
     }
 
     /**

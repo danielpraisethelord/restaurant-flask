@@ -172,19 +172,32 @@ function renderizarGraficaVentas(ventas) {
           borderWidth: 2,
           fill: true,
           tension: 0.4,
+          pointBackgroundColor: "rgb(59, 130, 246)",
+          pointBorderColor: "#fff",
+          pointHoverBackgroundColor: "#fff",
+          pointHoverBorderColor: "rgb(59, 130, 246)",
         },
       ],
     },
     options: {
       responsive: true,
-      maintainAspectRatio: true,
+      maintainAspectRatio: false,
       plugins: {
         legend: {
           labels: {
-            color: "#E5E7EB",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
           },
         },
         tooltip: {
+          backgroundColor: "rgba(15, 23, 42, 0.9)",
+          titleColor: "#f8fafc",
+          bodyColor: "#cbd5e1",
+          borderColor: "rgba(148, 163, 184, 0.2)",
+          borderWidth: 1,
+          padding: 10,
           callbacks: {
             label: function (context) {
               return `Ingresos: $${context.parsed.y.toFixed(2)}`;
@@ -196,21 +209,27 @@ function renderizarGraficaVentas(ventas) {
         y: {
           beginAtZero: true,
           ticks: {
-            color: "#9CA3AF",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
             callback: function (value) {
               return "$" + value.toFixed(0);
             },
           },
           grid: {
-            color: "rgba(75, 85, 99, 0.3)",
+            color: "rgba(148, 163, 184, 0.1)",
           },
         },
         x: {
           ticks: {
-            color: "#9CA3AF",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
           },
           grid: {
-            color: "rgba(75, 85, 99, 0.3)",
+            color: "rgba(148, 163, 184, 0.1)",
           },
         },
       },
@@ -242,9 +261,10 @@ function renderizarGraficaGanancias(ganancias) {
         {
           label: "Ingresos",
           data: dataIngresos,
-          backgroundColor: "rgba(34, 197, 94, 0.7)",
-          borderColor: "rgb(34, 197, 94)",
+          backgroundColor: "rgba(16, 185, 129, 0.7)",
+          borderColor: "rgb(16, 185, 129)",
           borderWidth: 1,
+          borderRadius: 4,
         },
         {
           label: "Costos",
@@ -252,6 +272,7 @@ function renderizarGraficaGanancias(ganancias) {
           backgroundColor: "rgba(239, 68, 68, 0.7)",
           borderColor: "rgb(239, 68, 68)",
           borderWidth: 1,
+          borderRadius: 4,
         },
         {
           label: "Ganancia",
@@ -259,19 +280,29 @@ function renderizarGraficaGanancias(ganancias) {
           backgroundColor: "rgba(59, 130, 246, 0.7)",
           borderColor: "rgb(59, 130, 246)",
           borderWidth: 1,
+          borderRadius: 4,
         },
       ],
     },
     options: {
       responsive: true,
-      maintainAspectRatio: true,
+      maintainAspectRatio: false,
       plugins: {
         legend: {
           labels: {
-            color: "#E5E7EB",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
           },
         },
         tooltip: {
+          backgroundColor: "rgba(15, 23, 42, 0.9)",
+          titleColor: "#f8fafc",
+          bodyColor: "#cbd5e1",
+          borderColor: "rgba(148, 163, 184, 0.2)",
+          borderWidth: 1,
+          padding: 10,
           callbacks: {
             label: function (context) {
               return `${context.dataset.label}: $${context.parsed.y.toFixed(
@@ -285,21 +316,27 @@ function renderizarGraficaGanancias(ganancias) {
         y: {
           beginAtZero: true,
           ticks: {
-            color: "#9CA3AF",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
             callback: function (value) {
               return "$" + value.toFixed(0);
             },
           },
           grid: {
-            color: "rgba(75, 85, 99, 0.3)",
+            color: "rgba(148, 163, 184, 0.1)",
           },
         },
         x: {
           ticks: {
-            color: "#9CA3AF",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
           },
           grid: {
-            color: "rgba(75, 85, 99, 0.3)",
+            color: "rgba(148, 163, 184, 0.1)",
           },
         },
       },
@@ -353,19 +390,26 @@ function renderizarGraficaProductos(productos) {
             "rgb(251, 146, 60)",
             "rgb(168, 85, 247)",
           ],
-          borderWidth: 2,
+          borderWidth: 1,
+          borderRadius: 4,
         },
       ],
     },
     options: {
       indexAxis: "y",
       responsive: true,
-      maintainAspectRatio: true,
+      maintainAspectRatio: false,
       plugins: {
         legend: {
           display: false,
         },
         tooltip: {
+          backgroundColor: "rgba(15, 23, 42, 0.9)",
+          titleColor: "#f8fafc",
+          bodyColor: "#cbd5e1",
+          borderColor: "rgba(148, 163, 184, 0.2)",
+          borderWidth: 1,
+          padding: 10,
           callbacks: {
             label: function (context) {
               return `Vendidos: ${context.parsed.x} unidades`;
@@ -377,18 +421,27 @@ function renderizarGraficaProductos(productos) {
         x: {
           beginAtZero: true,
           ticks: {
-            color: "#9CA3AF",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
+            callback: function (value) {
+              return value.toFixed(0);
+            },
           },
           grid: {
-            color: "rgba(75, 85, 99, 0.3)",
+            color: "rgba(148, 163, 184, 0.1)",
           },
         },
         y: {
           ticks: {
-            color: "#9CA3AF",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
           },
           grid: {
-            color: "rgba(75, 85, 99, 0.3)",
+            color: "rgba(148, 163, 184, 0.1)",
           },
         },
       },
@@ -405,24 +458,33 @@ function renderizarTablaProductos(productos) {
 
   productos.productos.forEach((producto) => {
     const row = document.createElement("tr");
-    row.className = "hover:bg-gray-700 transition-colors";
+    row.className =
+      "hover:bg-slate-800/50 transition-colors border-b border-slate-700/50 last:border-0";
 
     row.innerHTML = `
-      <td class="px-4 py-3 font-medium">${producto.nombre}</td>
-      <td class="px-4 py-3">${producto.categoria}</td>
-      <td class="px-4 py-3 text-right">${producto.unidades_vendidas}</td>
-      <td class="px-4 py-3 text-right text-green-400">$${producto.ingresos.toFixed(
+      <td class="px-6 py-4 font-medium text-white">${producto.nombre}</td>
+      <td class="px-6 py-4 text-slate-400">${producto.categoria}</td>
+      <td class="px-6 py-4 text-right text-slate-300">${
+        producto.unidades_vendidas
+      }</td>
+      <td class="px-6 py-4 text-right text-emerald-400 font-medium">$${producto.ingresos.toFixed(
         2
       )}</td>
-      <td class="px-4 py-3 text-right text-red-400">$${producto.costo.toFixed(
+      <td class="px-6 py-4 text-right text-red-400 font-medium">$${producto.costo.toFixed(
         2
       )}</td>
-      <td class="px-4 py-3 text-right text-blue-400 font-semibold">$${producto.ganancia.toFixed(
+      <td class="px-6 py-4 text-right text-blue-400 font-bold">$${producto.ganancia.toFixed(
         2
       )}</td>
-      <td class="px-4 py-3 text-right ${
-        producto.margen >= 50 ? "text-green-400" : "text-yellow-400"
-      }">${producto.margen.toFixed(1)}%</td>
+      <td class="px-6 py-4 text-right">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+          producto.margen >= 50
+            ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+            : "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
+        }">
+          ${producto.margen.toFixed(1)}%
+        </span>
+      </td>
     `;
 
     tbody.appendChild(row);
@@ -525,7 +587,7 @@ function exportarPDF() {
     body: productosData,
     theme: "grid",
     headStyles: {
-      fillColor: [59, 130, 246],
+      fillColor: [79, 70, 229], // Indigo-600
       textColor: [255, 255, 255],
       fontStyle: "bold",
     },
@@ -564,7 +626,7 @@ function mostrarLoader(mostrar) {
 /**
  * Limpia el reporte actual
  */
-function limpiarReporte() {
+window.limpiarReporte = function () {
   // Ocultar secciones
   document.getElementById("resumenIndicadores").classList.add("hidden");
   document.getElementById("seccionGraficas").classList.add("hidden");
@@ -583,7 +645,7 @@ function limpiarReporte() {
   // Resetear filtros
   configurarFechasDefecto();
   document.getElementById("empleadoSelect").value = "";
-}
+};
 
 /**
  * Logout
@@ -599,7 +661,7 @@ function logout() {
 /**
  * Cambia entre tabs (general y empleados)
  */
-function cambiarTab(tab) {
+window.cambiarTab = function (tab) {
   tabActual = tab;
 
   // Actualizar estilos de tabs
@@ -608,9 +670,9 @@ function cambiarTab(tab) {
 
   if (tab === "general") {
     tabGeneral.className =
-      "flex-1 px-6 py-4 text-sm font-semibold transition-all duration-200 bg-gradient-to-b from-blue-600 to-blue-700 text-white";
+      "flex-1 px-6 py-3 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20";
     tabEmpleados.className =
-      "flex-1 px-6 py-4 text-sm font-semibold transition-all duration-200 bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200";
+      "flex-1 px-6 py-3 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50";
 
     // Mostrar secciones generales
     document.getElementById("resumenIndicadores").classList.remove("hidden");
@@ -622,9 +684,9 @@ function cambiarTab(tab) {
     document.getElementById("seccionEmpleados").classList.add("hidden");
   } else {
     tabGeneral.className =
-      "flex-1 px-6 py-4 text-sm font-semibold transition-all duration-200 bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200";
+      "flex-1 px-6 py-3 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50";
     tabEmpleados.className =
-      "flex-1 px-6 py-4 text-sm font-semibold transition-all duration-200 bg-gradient-to-b from-blue-600 to-blue-700 text-white";
+      "flex-1 px-6 py-3 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20";
 
     // Ocultar secciones generales
     document.getElementById("resumenIndicadores").classList.add("hidden");
@@ -635,13 +697,13 @@ function cambiarTab(tab) {
     // Mostrar sección de empleados
     document.getElementById("seccionEmpleados").classList.remove("hidden");
   }
-}
+};
 
 /**
  * Modifica generarReporte para detectar el tab actual
  */
 const generarReporteOriginal = generarReporte;
-generarReporte = async function () {
+window.generarReporte = async function () {
   if (tabActual === "empleados") {
     await generarReporteEmpleados();
   } else {
@@ -745,19 +807,26 @@ function renderizarGraficaEmpleados(empleados) {
             "rgb(14, 165, 233)",
             "rgb(34, 197, 94)",
           ],
-          borderWidth: 2,
+          borderWidth: 1,
+          borderRadius: 4,
         },
       ],
     },
     options: {
       indexAxis: "y",
       responsive: true,
-      maintainAspectRatio: true,
+      maintainAspectRatio: false,
       plugins: {
         legend: {
           display: false,
         },
         tooltip: {
+          backgroundColor: "rgba(15, 23, 42, 0.9)",
+          titleColor: "#f8fafc",
+          bodyColor: "#cbd5e1",
+          borderColor: "rgba(148, 163, 184, 0.2)",
+          borderWidth: 1,
+          padding: 10,
           callbacks: {
             label: function (context) {
               return `Ingresos: $${context.parsed.x.toFixed(2)}`;
@@ -769,21 +838,27 @@ function renderizarGraficaEmpleados(empleados) {
         x: {
           beginAtZero: true,
           ticks: {
-            color: "#9CA3AF",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
             callback: function (value) {
               return "$" + value.toFixed(0);
             },
           },
           grid: {
-            color: "rgba(75, 85, 99, 0.3)",
+            color: "rgba(148, 163, 184, 0.1)",
           },
         },
         y: {
           ticks: {
-            color: "#9CA3AF",
+            color: "#94a3b8",
+            font: {
+              family: "'Inter', sans-serif",
+            },
           },
           grid: {
-            color: "rgba(75, 85, 99, 0.3)",
+            color: "rgba(148, 163, 184, 0.1)",
           },
         },
       },
@@ -800,19 +875,22 @@ function renderizarTablaEmpleados(empleados) {
 
   empleados.forEach((empleado) => {
     const row = document.createElement("tr");
-    row.className = "hover:bg-gray-700 transition-colors";
+    row.className =
+      "hover:bg-slate-800/50 transition-colors border-b border-slate-700/50 last:border-0";
 
     row.innerHTML = `
-      <td class="px-4 py-3 font-medium">${empleado.nombre}</td>
-      <td class="px-4 py-3">
-        <span class="px-2 py-1 text-xs font-semibold rounded ${getRolBadgeClass(
+      <td class="px-6 py-4 font-medium text-white">${empleado.nombre}</td>
+      <td class="px-6 py-4">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRolBadgeClass(
           empleado.rol
         )}">
           ${empleado.rol}
         </span>
       </td>
-      <td class="px-4 py-3 text-right">${empleado.total_ordenes}</td>
-      <td class="px-4 py-3 text-right text-green-400 font-semibold">$${empleado.total_ingresos.toFixed(
+      <td class="px-6 py-4 text-right text-slate-300">${
+        empleado.total_ordenes
+      }</td>
+      <td class="px-6 py-4 text-right text-emerald-400 font-bold">$${empleado.total_ingresos.toFixed(
         2
       )}</td>
     `;
@@ -826,18 +904,21 @@ function renderizarTablaEmpleados(empleados) {
  */
 function getRolBadgeClass(rol) {
   const classes = {
-    administrador: "bg-purple-600 text-white",
-    gerente: "bg-blue-600 text-white",
-    cajero: "bg-green-600 text-white",
-    cocinero: "bg-orange-600 text-white",
+    administrador:
+      "bg-purple-500/10 text-purple-400 border border-purple-500/20",
+    gerente: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
+    cajero: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
+    cocinero: "bg-orange-500/10 text-orange-400 border border-orange-500/20",
   };
-  return classes[rol] || "bg-gray-600 text-white";
+  return (
+    classes[rol] || "bg-slate-500/10 text-slate-400 border border-slate-500/20"
+  );
 }
 
 /**
  * Exporta estadísticas de empleados a PDF
  */
-function exportarPDFEmpleados() {
+window.exportarPDFEmpleados = function () {
   if (!datosEmpleadosActual) {
     alert("⚠️ No hay datos para exportar");
     return;
@@ -907,7 +988,7 @@ function exportarPDFEmpleados() {
     body: empleadosData,
     theme: "grid",
     headStyles: {
-      fillColor: [59, 130, 246],
+      fillColor: [79, 70, 229], // Indigo-600
       textColor: [255, 255, 255],
       fontStyle: "bold",
     },
@@ -924,4 +1005,4 @@ function exportarPDFEmpleados() {
   // Guardar PDF
   const fechaActual = new Date().toISOString().split("T")[0];
   doc.save(`reporte_empleados_${fechaActual}.pdf`);
-}
+};

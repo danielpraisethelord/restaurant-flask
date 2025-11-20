@@ -30,6 +30,8 @@ class ProductosAdminModule {
 
             // Modal
             modalProducto: document.getElementById('modalProducto'),
+            modalBackdrop: document.getElementById('modalBackdrop'),
+            modalPanel: document.getElementById('modalPanel'),
             modalTitle: document.getElementById('modalTitle'),
             formProducto: document.getElementById('formProducto'),
             btnCerrarModal: document.getElementById('btnCerrarModal'),
@@ -94,7 +96,7 @@ class ProductosAdminModule {
 
         // Cerrar modal al hacer click fuera
         this.dom.modalProducto.addEventListener('click', (e) => {
-            if (e.target === this.dom.modalProducto) {
+            if (e.target === this.dom.modalProducto || e.target === this.dom.modalBackdrop) {
                 this.closeModal();
             }
         });
@@ -112,7 +114,7 @@ class ProductosAdminModule {
             ]);
         } catch (error) {
             console.error('Error al cargar datos:', error);
-            alert('Error al cargar los datos. Por favor recarga la página.');
+            // alert('Error al cargar los datos. Por favor recarga la página.');
         } finally {
             this.showLoading(false);
         }
@@ -218,27 +220,31 @@ class ProductosAdminModule {
         this.dom.emptyState.classList.add('hidden');
 
         this.dom.tbodyProductos.innerHTML = productos.map(p => `
-            <tr class="hover:bg-gray-700 transition">
+            <tr class="hover:bg-slate-800/30 transition-colors group">
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <img 
-                        src="${this.escapeHtml(p.img) || 'https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'}" 
-                        alt="${this.escapeHtml(p.nombre)}"
-                        class="h-16 w-16 object-cover rounded-md border border-gray-600"
-                        onerror="this.src='https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'"
-                    >
+                    <div class="relative h-12 w-12 rounded-lg overflow-hidden border border-slate-600 bg-slate-800">
+                        <img 
+                            src="${this.escapeHtml(p.img) || 'https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'}" 
+                            alt="${this.escapeHtml(p.nombre)}"
+                            class="h-full w-full object-cover"
+                            onerror="this.src='https://ih1.redbubble.net/image.4905811472.8675/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg'"
+                        >
+                    </div>
                 </td>
                 <td class="px-6 py-4">
                     <div class="text-sm font-medium text-white">${this.escapeHtml(p.nombre)}</div>
-                    ${p.descripcion ? `<div class="text-xs text-gray-400 truncate max-w-xs">${this.escapeHtml(p.descripcion)}</div>` : ''}
+                    ${p.descripcion ? `<div class="text-xs text-slate-400 truncate max-w-xs">${this.escapeHtml(p.descripcion)}</div>` : ''}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="text-sm text-gray-300">${this.escapeHtml(p.categoria)}</span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                        ${this.escapeHtml(p.categoria)}
+                    </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="text-sm font-semibold text-green-400">$${p.precio.toFixed(2)}</span>
+                    <span class="text-sm font-semibold text-emerald-400">$${p.precio.toFixed(2)}</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="text-sm text-gray-400">$${p.costo.toFixed(2)}</span>
+                    <span class="text-sm text-slate-400">$${p.costo.toFixed(2)}</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     <span class="text-sm font-medium ${this.getMargenColor(p.precio, p.costo)}">
@@ -249,27 +255,27 @@ class ProductosAdminModule {
                     ${this.renderBadgeEstado(p.status)}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm">
-                    <div class="flex gap-2">
+                    <div class="flex gap-2 opacity-70 group-hover:opacity-100 transition-opacity">
                         <button 
                             onclick="productosModule.openModalEditar(${p.id})"
-                            class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded transition"
+                            class="p-1.5 rounded-lg text-blue-400 hover:bg-blue-400/10 transition-colors"
                             title="Editar"
                         >
-                            ✏️
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                         </button>
                         <button 
                             onclick="productosModule.duplicarProducto(${p.id})"
-                            class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1 rounded transition"
+                            class="p-1.5 rounded-lg text-purple-400 hover:bg-purple-400/10 transition-colors"
                             title="Duplicar"
                         >
-                            📋
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                         </button>
                         <button 
                             onclick="productosModule.eliminarProducto(${p.id}, '${this.escapeHtml(p.nombre)}')"
-                            class="bg-red-600 hover:bg-red-500 text-white px-3 py-1 rounded transition"
+                            class="p-1.5 rounded-lg text-red-400 hover:bg-red-400/10 transition-colors"
                             title="Eliminar"
                         >
-                            🗑️
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         </button>
                     </div>
                 </td>
@@ -293,7 +299,7 @@ class ProductosAdminModule {
         const margen = parseFloat(this.calcularMargen(precio, costo));
         if (margen < 20) return 'text-red-400';
         if (margen < 40) return 'text-yellow-400';
-        return 'text-green-400';
+        return 'text-emerald-400';
     }
 
     /**
@@ -301,9 +307,9 @@ class ProductosAdminModule {
      */
     renderBadgeEstado(status) {
         if (status === 'disponible') {
-            return '<span class="bg-green-900 text-green-200 text-xs font-medium px-2.5 py-0.5 rounded border border-green-700">Disponible</span>';
+            return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Disponible</span>';
         }
-        return '<span class="bg-red-900 text-red-200 text-xs font-medium px-2.5 py-0.5 rounded border border-red-700">Fuera de servicio</span>';
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">Fuera de servicio</span>';
     }
 
     /**
@@ -498,7 +504,7 @@ class ProductosAdminModule {
             }
 
             if (response.success) {
-                alert(this.modoEdicion ? 'Producto actualizado correctamente' : 'Producto creado correctamente');
+                // alert(this.modoEdicion ? 'Producto actualizado correctamente' : 'Producto creado correctamente');
                 this.closeModal();
                 await this.loadProductos();
             } else {
@@ -532,7 +538,7 @@ class ProductosAdminModule {
         try {
             const response = await this.apiClient.post(`/productos/${productoId}/duplicar`);
             if (response.success) {
-                alert('Producto duplicado correctamente');
+                // alert('Producto duplicado correctamente');
                 await this.loadProductos();
             }
         } catch (error) {
@@ -552,7 +558,7 @@ class ProductosAdminModule {
         try {
             const response = await this.apiClient.delete(`/productos/${productoId}`);
             if (response.success) {
-                alert('Producto eliminado correctamente');
+                // alert('Producto eliminado correctamente');
                 await this.loadProductos();
             }
         } catch (error) {
@@ -566,11 +572,21 @@ class ProductosAdminModule {
      */
     showModal() {
         this.dom.modalProducto.classList.remove('hidden');
+        // Animations
+        setTimeout(() => {
+            this.dom.modalBackdrop.classList.remove('opacity-0');
+            this.dom.modalPanel.classList.remove('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+        }, 10);
     }
 
     closeModal() {
-        this.dom.modalProducto.classList.add('hidden');
-        this.resetForm();
+        this.dom.modalBackdrop.classList.add('opacity-0');
+        this.dom.modalPanel.classList.add('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+
+        setTimeout(() => {
+            this.dom.modalProducto.classList.add('hidden');
+            this.resetForm();
+        }, 300);
     }
 
     /**

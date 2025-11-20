@@ -55,7 +55,7 @@ class ClientesModule {
       }
     } catch (error) {
       console.error("Error al cargar clientes:", error);
-      alert("Error al cargar clientes");
+      // alert("Error al cargar clientes");
       empty.classList.remove("hidden");
     } finally {
       loading.classList.add("hidden");
@@ -79,37 +79,39 @@ class ClientesModule {
     tbody.innerHTML = clientes
       .map(
         (cliente) => `
-            <tr class="hover:bg-gray-700 cursor-pointer transition" onclick="window.clientesModule.selectCliente(${
-              cliente.id
-            })">
-                <td class="px-4 py-3">
-                    <div>
-                        <p class="font-semibold text-white">${this.escapeHtml(
-                          cliente.nombre
-                        )}</p>
-                        <p class="text-xs text-gray-400">${this.escapeHtml(
-                          cliente.telefono || "Sin teléfono"
-                        )}</p>
-                    </div>
-                </td>
-                <td class="px-4 py-3 text-gray-300 text-sm">${this.escapeHtml(
-                  cliente.correo
-                )}</td>
-                <td class="px-4 py-3 text-center">
-                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-yellow-900 text-yellow-200">
-                        ${cliente.puntos} pts
-                    </span>
-                </td>
-                <td class="px-4 py-3 text-center">
-                    <button onclick="event.stopPropagation(); window.clientesModule.selectCliente(${
-                      cliente.id
-                    })" 
-                            class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded text-xs transition">
-                        Ver Detalles
-                    </button>
-                </td>
-            </tr>
-        `
+              <tr class="hover:bg-slate-800/50 cursor-pointer transition-colors group border-b border-slate-700/50" onclick="window.clientesModule.selectCliente(${
+                cliente.id
+              })">
+                  <td class="px-4 py-4">
+                      <div class="flex items-center gap-3">
+                          <div class="h-10 w-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400 font-bold text-lg">
+                              ${cliente.nombre.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                              <p class="font-semibold text-white group-hover:text-indigo-400 transition-colors">${this.escapeHtml(
+                                cliente.nombre
+                              )}</p>
+                              <p class="text-xs text-slate-400">${this.escapeHtml(
+                                cliente.correo || "Sin correo"
+                              )}</p>
+                          </div>
+                      </div>
+                  </td>
+                  <td class="px-4 py-4 text-center">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
+                          ${cliente.puntos} pts
+                      </span>
+                  </td>
+                  <td class="px-4 py-4 text-right">
+                      <button onclick="event.stopPropagation(); window.clientesModule.selectCliente(${
+                        cliente.id
+                      })" 
+                              class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-700/50 transition-all">
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                      </button>
+                  </td>
+              </tr>
+          `
       )
       .join("");
   }
@@ -149,9 +151,17 @@ class ClientesModule {
 
     // Actualizar información básica
     document.getElementById("clienteNombre").textContent = cliente.nombre;
-    document.getElementById("clienteCorreo").textContent = cliente.correo;
-    document.getElementById("clienteTelefono").textContent =
-      cliente.telefono || "Sin teléfono";
+
+    const correoEl = document.getElementById("clienteCorreo");
+    correoEl.innerHTML = `<svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg> ${this.escapeHtml(
+      cliente.correo
+    )}`;
+
+    const telEl = document.getElementById("clienteTelefono");
+    telEl.innerHTML = `<svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg> ${this.escapeHtml(
+      cliente.telefono || "Sin teléfono"
+    )}`;
+
     document.getElementById("clientePuntos").textContent = cliente.puntos;
 
     // Cargar estadísticas y historial
@@ -245,43 +255,51 @@ class ClientesModule {
         );
 
         return `
-                <div class="bg-gray-800 rounded-lg p-4 hover:bg-gray-750 transition">
-                    <div class="flex justify-between items-start mb-2">
-                        <div>
-                            <p class="font-semibold text-white">Orden #${
-                              orden.id
-                            }</p>
-                            <p class="text-xs text-gray-400">${fecha}</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="font-bold text-green-400">$${orden.total.toFixed(
-                              2
-                            )}</p>
-                            ${
-                              totalDescuentos > 0
-                                ? `<p class="text-xs text-red-400">-$${totalDescuentos.toFixed(
-                                    2
-                                  )} desc.</p>`
-                                : ""
-                            }
-                        </div>
-                    </div>
-                    <div class="text-sm text-gray-300 mb-2">
-                        <p>${orden.productos.length} producto(s)</p>
-                        ${
-                          orden.puntos_utilizados > 0
-                            ? `<p class="text-purple-400">Puntos usados: ${orden.puntos_utilizados}</p>`
-                            : ""
-                        }
-                    </div>
-                    <button onclick="window.clientesModule.verTicket(${
-                      orden.id
-                    })" 
-                            class="w-full bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-sm transition">
-                        Ver Ticket
-                    </button>
-                </div>
-            `;
+                  <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50 hover:border-indigo-500/30 transition-all group">
+                      <div class="flex justify-between items-start mb-3">
+                          <div>
+                              <div class="flex items-center gap-2">
+                                  <span class="bg-indigo-500/10 text-indigo-400 text-xs font-bold px-2 py-1 rounded-lg border border-indigo-500/20">#${
+                                    orden.id
+                                  }</span>
+                                  <p class="text-xs text-slate-400">${fecha}</p>
+                              </div>
+                          </div>
+                          <div class="text-right">
+                              <p class="font-bold text-emerald-400 text-lg">$${orden.total.toFixed(
+                                2
+                              )}</p>
+                              ${
+                                totalDescuentos > 0
+                                  ? `<p class="text-xs text-red-400 flex items-center justify-end gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg> -$${totalDescuentos.toFixed(
+                                      2
+                                    )}</p>`
+                                  : ""
+                              }
+                          </div>
+                      </div>
+                      <div class="flex justify-between items-end">
+                          <div class="text-sm text-slate-300 space-y-1">
+                              <p class="flex items-center gap-2">
+                                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                                  ${orden.productos.length} producto(s)
+                              </p>
+                              ${
+                                orden.puntos_utilizados > 0
+                                  ? `<p class="text-purple-400 text-xs flex items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg> ${orden.puntos_utilizados} pts usados</p>`
+                                  : ""
+                              }
+                          </div>
+                          <button onclick="window.clientesModule.verTicket(${
+                            orden.id
+                          })" 
+                                  class="bg-slate-700 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm transition-all shadow-lg hover:shadow-indigo-500/20 flex items-center gap-2">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                              Ver Ticket
+                          </button>
+                      </div>
+                  </div>
+              `;
       })
       .join("");
   }
@@ -332,12 +350,15 @@ class ClientesModule {
             {
               label: "Gasto Total",
               data: data,
-              borderColor: "rgb(59, 130, 246)",
-              backgroundColor: "rgba(59, 130, 246, 0.1)",
+              borderColor: "#6366f1", // indigo-500
+              backgroundColor: "rgba(99, 102, 241, 0.1)",
+              borderWidth: 3,
               tension: 0.4,
               fill: true,
               pointRadius: 4,
               pointHoverRadius: 6,
+              pointBackgroundColor: "#6366f1",
+              pointBorderColor: "#fff",
             },
           ],
         },
@@ -353,13 +374,19 @@ class ClientesModule {
               display: false,
             },
             tooltip: {
-              backgroundColor: "rgba(0, 0, 0, 0.8)",
+              backgroundColor: "rgba(15, 23, 42, 0.9)", // slate-900
               padding: 12,
+              titleColor: "#fff",
+              bodyColor: "#cbd5e1", // slate-300
+              borderColor: "rgba(255, 255, 255, 0.1)",
+              borderWidth: 1,
               titleFont: {
                 size: 14,
+                family: "'Inter', sans-serif",
               },
               bodyFont: {
                 size: 13,
+                family: "'Inter', sans-serif",
               },
               callbacks: {
                 label: (context) => `Total: $${context.parsed.y.toFixed(2)}`,
@@ -369,22 +396,28 @@ class ClientesModule {
           scales: {
             x: {
               grid: {
-                color: "rgba(255, 255, 255, 0.1)",
+                color: "rgba(255, 255, 255, 0.05)",
               },
               ticks: {
-                color: "rgba(255, 255, 255, 0.7)",
-                maxRotation: 45,
+                color: "#94a3b8", // slate-400
+                maxRotation: 0,
                 minRotation: 0,
+                font: {
+                  family: "'Inter', sans-serif",
+                },
               },
             },
             y: {
               beginAtZero: true,
               grid: {
-                color: "rgba(255, 255, 255, 0.1)",
+                color: "rgba(255, 255, 255, 0.05)",
               },
               ticks: {
-                color: "rgba(255, 255, 255, 0.7)",
+                color: "#94a3b8", // slate-400
                 callback: (value) => `$${value.toFixed(0)}`,
+                font: {
+                  family: "'Inter', sans-serif",
+                },
               },
             },
           },
@@ -451,9 +484,6 @@ class ClientesModule {
     const cliente = orden.cliente;
     if (cliente) {
       document.getElementById("ticketCliente").textContent = cliente.nombre;
-      document.getElementById("ticketCorreo").textContent = cliente.correo;
-      document.getElementById("ticketTelefono").textContent =
-        cliente.telefono || "N/A";
     }
 
     // Productos
@@ -464,31 +494,28 @@ class ClientesModule {
         const subtotalProd = prod.cantidad * prod.precio_unitario;
         subtotal += subtotalProd;
         return `
-                <tr class="border-b border-gray-200">
-                    <td class="py-2 text-gray-800">
-                        ${this.escapeHtml(
-                          prod.producto_nombre ||
-                            `Producto #${prod.producto_id}`
-                        )}
-                        ${
-                          prod.producto_categoria
-                            ? `<br><span class="text-xs text-gray-500">${this.escapeHtml(
-                                prod.producto_categoria
-                              )}</span>`
-                            : ""
-                        }
-                    </td>
-                    <td class="py-2 text-center text-gray-800">${
-                      prod.cantidad || 0
-                    }</td>
-                    <td class="py-2 text-right text-gray-800">$${(
-                      prod.precio_unitario || 0
-                    ).toFixed(2)}</td>
-                    <td class="py-2 text-right font-semibold text-gray-800">$${(
-                      subtotalProd || 0
-                    ).toFixed(2)}</td>
-                </tr>
-            `;
+                  <tr class="border-b border-slate-100 last:border-0">
+                      <td class="py-3 text-slate-700">
+                          <div class="font-medium text-slate-900">${this.escapeHtml(
+                            prod.producto_nombre ||
+                              `Producto #${prod.producto_id}`
+                          )}</div>
+                          ${
+                            prod.producto_categoria
+                              ? `<div class="text-xs text-slate-500">${this.escapeHtml(
+                                  prod.producto_categoria
+                                )}</div>`
+                              : ""
+                          }
+                      </td>
+                      <td class="py-3 text-center text-slate-600">${
+                        prod.cantidad || 0
+                      }</td>
+                      <td class="py-3 text-right font-medium text-slate-900">$${(
+                        subtotalProd || 0
+                      ).toFixed(2)}</td>
+                  </tr>
+              `;
       })
       .join("");
 
@@ -504,15 +531,15 @@ class ClientesModule {
       descuentosDiv.innerHTML = descuentos
         .map(
           (desc) => `
-                <div class="flex justify-between text-red-600">
-                    <span>${desc.nombre || "Descuento"}:</span>
-                    <span>-$${(
-                      desc.monto_descontado ||
-                      desc.monto_total_aplicado ||
-                      0
-                    ).toFixed(2)}</span>
-                </div>
-            `
+                  <div class="flex justify-between text-red-500 text-sm">
+                      <span>${desc.nombre || "Descuento"}:</span>
+                      <span>-$${(
+                        desc.monto_descontado ||
+                        desc.monto_total_aplicado ||
+                        0
+                      ).toFixed(2)}</span>
+                  </div>
+              `
         )
         .join("");
       document
@@ -548,7 +575,7 @@ class ClientesModule {
     if (puntosGanados > 0) {
       document.getElementById(
         "ticketPuntosGanados"
-      ).textContent = `+${puntosGanados} puntos`;
+      ).textContent = `${puntosGanados} pts`;
       document
         .getElementById("ticketPuntosGanadosWrapper")
         .classList.remove("hidden");
@@ -561,7 +588,7 @@ class ClientesModule {
     // Mostrar modal
     const modal = document.getElementById("modalTicket");
     modal.classList.remove("hidden");
-    modal.classList.add("flex");
+    // modal.classList.add("flex");
   }
 
   /**
@@ -570,7 +597,7 @@ class ClientesModule {
   cerrarModalTicket() {
     const modal = document.getElementById("modalTicket");
     modal.classList.add("hidden");
-    modal.classList.remove("flex");
+    // modal.classList.remove("flex");
   }
 
   /**
@@ -627,8 +654,7 @@ class ClientesModule {
     doc.setFont("helvetica", "bold");
     doc.text("Producto", 20, y);
     doc.text("Cant.", 120, y);
-    doc.text("P.Unit", 150, y);
-    doc.text("Subtotal", pageWidth - 20, y, { align: "right" });
+    doc.text("Total", pageWidth - 20, y, { align: "right" });
     y += 5;
     doc.line(20, y, pageWidth - 20, y);
     y += 7;
@@ -637,15 +663,13 @@ class ClientesModule {
     const productosRows = document.querySelectorAll("#ticketProductos tr");
     productosRows.forEach((row) => {
       const cells = row.querySelectorAll("td");
-      if (cells.length >= 4) {
+      if (cells.length >= 3) {
         const nombre = cells[0].textContent.trim().split("\n")[0];
         const cantidad = cells[1].textContent.trim();
-        const precioUnit = cells[2].textContent.trim();
-        const subtotal = cells[3].textContent.trim();
+        const subtotal = cells[2].textContent.trim();
 
         doc.text(nombre.substring(0, 40), 20, y);
         doc.text(cantidad, 120, y);
-        doc.text(precioUnit, 150, y);
         doc.text(subtotal, pageWidth - 20, y, { align: "right" });
         y += 7;
       }

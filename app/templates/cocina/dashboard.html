@@ -1,44 +1,64 @@
 {% extends "base.html" %}
 {% block title %}Dashboard de Cocina{% endblock %}
 {% block content %}
-<div class="min-h-screen bg-gray-900 text-gray-100">
+<div class="min-h-screen bg-slate-900 text-white">
     <!-- Header -->
-    <div class="bg-gray-800 border-b border-gray-700 p-6">
-        <div class="flex justify-between items-center">
-            <div class="flex items-center gap-4">
-                <h1 class="text-3xl font-bold text-white">🍳 Dashboard de Cocina</h1>
-                <span id="contador-ordenes" class="bg-red-600 text-white px-4 py-2 rounded-full font-bold text-lg">
-                    0 pendientes
-                </span>
+    <div class="glass-header sticky top-0 z-40 border-b border-white/10 bg-slate-900/80 backdrop-blur-md">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <div class="p-3 rounded-xl bg-orange-500/20 text-orange-400 shadow-lg shadow-orange-500/20">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white tracking-tight">Dashboard de Cocina</h1>
+                        <p class="text-sm text-slate-400">Gestión de órdenes en tiempo real</p>
+                    </div>
+                    <span id="contador-ordenes" class="ml-4 px-4 py-1.5 rounded-full font-bold text-sm bg-red-500/20 text-red-400 border border-red-500/30 shadow-lg shadow-red-500/10 animate-pulse">
+                        0 pendientes
+                    </span>
+                </div>
+                <button
+                    onclick="window.location.href='/dashboard'"
+                    class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all border border-slate-700/50 flex items-center gap-2 group"
+                >
+                    <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Volver
+                </button>
             </div>
-            <button
-                onclick="window.location.href='/dashboard'"
-                class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition"
-            >
-                ← Volver
-            </button>
         </div>
     </div>
 
     <div class="container mx-auto p-6">
         <!-- Estado de Conexión -->
-        <div id="conexion-estado" class="mb-4 p-3 bg-gray-800 rounded-lg border-l-4 border-yellow-500">
-            <p class="text-sm text-yellow-300">🔄 Conectando a servidor...</p>
+        <div id="conexion-estado" class="mb-6 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-sm flex items-center gap-3 animate-fade-in">
+            <div class="animate-spin h-5 w-5 border-2 border-amber-500 border-t-transparent rounded-full"></div>
+            <p class="text-sm font-medium text-amber-300">Conectando a servidor...</p>
         </div>
 
         <!-- Loading State -->
-        <div id="loadingState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
-            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-red-500"></div>
-            <p class="mt-4 text-gray-400">Cargando órdenes...</p>
+        <div id="loadingState" class="hidden flex flex-col items-center justify-center py-20 animate-fade-in">
+            <div class="relative w-20 h-20">
+                <div class="absolute top-0 left-0 w-full h-full border-4 border-slate-700 rounded-full opacity-20"></div>
+                <div class="absolute top-0 left-0 w-full h-full border-4 border-orange-500 rounded-full border-t-transparent animate-spin"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                </div>
+            </div>
+            <p class="mt-6 text-slate-400 font-medium text-lg animate-pulse">Cargando órdenes...</p>
         </div>
 
         <!-- Empty State -->
-        <div id="emptyState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
-            <svg class="mx-auto h-24 w-24 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-            </svg>
-            <p class="text-gray-400 text-lg">No hay órdenes pendientes</p>
-            <p class="text-gray-500 text-sm mt-2">¡Excelente! No hay trabajó pendiente en cocina</p>
+        <div id="emptyState" class="hidden flex flex-col items-center justify-center py-20 animate-fade-in">
+            <div class="w-24 h-24 bg-slate-800/50 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                <svg class="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Todo listo por ahora</h3>
+            <p class="text-slate-400 text-center max-w-md">
+                No hay órdenes pendientes en cocina. ¡Buen trabajo!
+            </p>
         </div>
 
         <!-- Grid de Órdenes -->

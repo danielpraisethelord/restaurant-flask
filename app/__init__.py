@@ -64,7 +64,7 @@ def register_views(app):
             )
 
         return render_template(
-            "cajero/dashboard.html",
+            "dashboard.html",
             empleado_nombre=session.get("empleado_nombre"),
             empleado_rol=empleado_rol,
         )

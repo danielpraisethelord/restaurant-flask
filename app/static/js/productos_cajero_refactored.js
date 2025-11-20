@@ -97,11 +97,11 @@ async function updateCajaDisplay() {
         cajaDisplay.textContent = `$${data.caja_actual.toFixed(2)}`;
         // Cambiar color si el efectivo es bajo
         if (data.caja_actual < 100) {
-          cajaDisplay.classList.remove("text-green-400");
+          cajaDisplay.classList.remove("text-emerald-400");
           cajaDisplay.classList.add("text-red-400");
         } else {
           cajaDisplay.classList.remove("text-red-400");
-          cajaDisplay.classList.add("text-green-400");
+          cajaDisplay.classList.add("text-emerald-400");
         }
       }
     }

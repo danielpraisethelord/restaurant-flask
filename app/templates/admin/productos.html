@@ -1,35 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Gestión de Productos - Admin{% endblock %}
 {% block content %}
-<div class="min-h-screen bg-gray-900 text-gray-100">
+<div class="min-h-screen">
     <!-- Header -->
-    <div class="bg-gray-800 border-b border-gray-700 p-6">
-        <div class="flex justify-between items-center">
-            <div>
-                <h1 class="text-3xl font-bold text-white">Gestión de Productos</h1>
-                <p class="text-gray-400 mt-1">Administra el catálogo de productos del restaurante</p>
+    <div class="glass border-b border-white/10 p-6 mb-8 sticky top-0 z-30 backdrop-blur-xl">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="p-3 bg-indigo-500/20 rounded-xl border border-indigo-500/30">
+                    <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Gestión de Productos</h1>
+                    <p class="text-slate-400 text-sm">Administra el catálogo de productos del restaurante</p>
+                </div>
             </div>
-            <div class="flex gap-4">
+            <div class="flex gap-3">
                 <button
                     onclick="window.location.href='/dashboard'"
-                    class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition"
+                    class="px-4 py-2 rounded-xl bg-slate-800/50 text-slate-300 hover:bg-slate-700/50 hover:text-white border border-slate-700/50 transition-all duration-300 flex items-center gap-2"
                 >
-                    ← Volver al Dashboard
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Volver
                 </button>
             </div>
         </div>
     </div>
 
-    <div class="container mx-auto p-6">
+    <div class="container mx-auto px-6 pb-12">
         <!-- Barra de filtros y botón nuevo -->
-        <div class="bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-                <h2 class="text-xl font-bold text-white">Catálogo de Productos</h2>
+        <div class="glass-card p-6 mb-8 animate-fade-in">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
+                <div>
+                    <h2 class="text-xl font-bold text-white mb-1">Catálogo de Productos</h2>
+                    <p class="text-slate-400 text-sm">Gestiona inventario, precios y estados</p>
+                </div>
                 <button 
                     id="btnNuevoProducto" 
-                    class="bg-green-600 hover:bg-green-500 text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg transition flex items-center gap-2 justify-center"
+                    class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 transition-all duration-300 flex items-center gap-2 group"
                 >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
                     Nuevo Producto
@@ -37,18 +48,18 @@
             </div>
 
             <!-- Filtros -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- Búsqueda -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-400 mb-2">Buscar</label>
+                <div class="group">
+                    <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Buscar</label>
                     <div class="relative">
                         <input 
                             type="text" 
                             id="inputBusqueda" 
                             placeholder="Buscar por nombre..."
-                            class="w-full bg-gray-700 text-white px-4 py-2 pl-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="w-full bg-slate-900/50 text-white px-4 py-3 pl-11 rounded-xl border border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all placeholder-slate-500"
                         >
-                        <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="absolute left-3.5 top-3.5 h-5 w-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
                     </div>
@@ -56,62 +67,74 @@
 
                 <!-- Filtro Categoría -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-400 mb-2">Categoría</label>
-                    <select 
-                        id="selectCategoria" 
-                        class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                        <option value="">Todas las categorías</option>
-                    </select>
+                    <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Categoría</label>
+                    <div class="relative">
+                        <select 
+                            id="selectCategoria" 
+                            class="w-full bg-slate-900/50 text-white px-4 py-3 rounded-xl border border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all appearance-none cursor-pointer"
+                        >
+                            <option value="">Todas las categorías</option>
+                        </select>
+                        <svg class="absolute right-3.5 top-3.5 h-5 w-5 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
                 </div>
 
                 <!-- Filtro Estado -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-400 mb-2">Estado</label>
-                    <select 
-                        id="selectEstado" 
-                        class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                        <option value="">Todos los estados</option>
-                        <option value="disponible">Disponible</option>
-                        <option value="fuera de servicio">Fuera de servicio</option>
-                    </select>
+                    <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Estado</label>
+                    <div class="relative">
+                        <select 
+                            id="selectEstado" 
+                            class="w-full bg-slate-900/50 text-white px-4 py-3 rounded-xl border border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all appearance-none cursor-pointer"
+                        >
+                            <option value="">Todos los estados</option>
+                            <option value="disponible">Disponible</option>
+                            <option value="fuera de servicio">Fuera de servicio</option>
+                        </select>
+                        <svg class="absolute right-3.5 top-3.5 h-5 w-5 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Loading State -->
-        <div id="loadingState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
-            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-            <p class="mt-4 text-gray-400">Cargando productos...</p>
+        <div id="loadingState" class="hidden glass-card p-12 text-center animate-fade-in">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-500/30 border-t-indigo-500"></div>
+            <p class="mt-4 text-slate-400 font-medium">Cargando productos...</p>
         </div>
 
         <!-- Empty State -->
-        <div id="emptyState" class="hidden bg-gray-800 rounded-lg shadow-xl p-12 text-center">
-            <svg class="mx-auto h-24 w-24 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
-            </svg>
-            <p class="text-gray-400 text-lg">No hay productos</p>
-            <p class="text-gray-500 text-sm mt-2">No se encontraron productos con los filtros aplicados</p>
+        <div id="emptyState" class="hidden glass-card p-12 text-center animate-fade-in">
+            <div class="inline-flex p-4 rounded-full bg-slate-800/50 mb-4">
+                <svg class="h-12 w-12 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">No hay productos</h3>
+            <p class="text-slate-400">No se encontraron productos con los filtros aplicados</p>
         </div>
 
         <!-- Tabla de Productos -->
-        <div id="containerTabla" class="bg-gray-800 rounded-lg shadow-xl overflow-hidden">
+        <div id="containerTabla" class="glass-card overflow-hidden animate-slide-up">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-700">
-                    <thead class="bg-gray-700">
-                        <tr class="text-gray-300 text-sm">
-                            <th class="px-6 py-3 text-left font-medium">Imagen</th>
-                            <th class="px-6 py-3 text-left font-medium">Nombre</th>
-                            <th class="px-6 py-3 text-left font-medium">Categoría</th>
-                            <th class="px-6 py-3 text-left font-medium">Precio</th>
-                            <th class="px-6 py-3 text-left font-medium">Costo</th>
-                            <th class="px-6 py-3 text-left font-medium">Margen</th>
-                            <th class="px-6 py-3 text-left font-medium">Estado</th>
-                            <th class="px-6 py-3 text-left font-medium">Acciones</th>
+                <table class="min-w-full divide-y divide-slate-700/50">
+                    <thead class="bg-slate-800/50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Imagen</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Producto</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Categoría</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Precio</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Costo</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Margen</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Estado</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody id="tbodyProductos" class="divide-y divide-gray-700">
+                    <tbody id="tbodyProductos" class="divide-y divide-slate-700/50">
                         <!-- Productos se cargarán aquí dinámicamente -->
                     </tbody>
                 </table>
@@ -121,160 +144,180 @@
 </div>
 
 <!-- Modal de Producto -->
-<div id="modalProducto" class="hidden fixed inset-0 bg-black bg-opacity-75 overflow-y-auto h-full w-full z-50">
-    <div class="relative top-20 mx-auto p-5 w-full max-w-3xl">
-        <div class="bg-gray-800 rounded-lg shadow-2xl border border-gray-700">
-            <!-- Modal Header -->
-            <div class="flex justify-between items-center p-6 border-b border-gray-700">
-                <h3 id="modalTitle" class="text-2xl font-bold text-white">Nuevo Producto</h3>
-                <button id="btnCerrarModal" class="text-gray-400 hover:text-white transition">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
+<div id="modalProducto" class="hidden fixed inset-0 z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <!-- Backdrop -->
+    <div id="modalBackdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity opacity-0 duration-300 ease-out"></div>
 
-            <!-- Modal Body -->
-            <form id="formProducto" class="p-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Columna Izquierda -->
-                    <div class="space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">
-                                Nombre <span class="text-red-400">*</span>
-                            </label>
-                            <input 
-                                type="text" 
-                                id="inputNombre" 
-                                required
-                                class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                placeholder="Ej: Pizza Margarita"
-                            >
-                            <p class="text-xs text-red-400 hidden mt-1" id="errorNombre"></p>
-                        </div>
+    <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+            <!-- Modal Panel -->
+            <div id="modalPanel" class="relative transform overflow-hidden rounded-2xl bg-slate-900 border border-slate-700 text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-3xl opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95 duration-300 ease-out">
+                
+                <!-- Header -->
+                <div class="bg-slate-800/50 px-6 py-4 border-b border-slate-700 flex justify-between items-center">
+                    <h3 id="modalTitle" class="text-xl font-bold text-white">Nuevo Producto</h3>
+                    <button id="btnCerrarModal" class="text-slate-400 hover:text-white transition-colors rounded-lg p-1 hover:bg-slate-700/50">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
 
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">
-                                Categoría <span class="text-red-400">*</span>
-                            </label>
-                            <select 
-                                id="inputCategoria" 
-                                required
-                                class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            >
-                                <option value="">Seleccionar categoría</option>
-                            </select>
-                            <p class="text-xs text-red-400 hidden mt-1" id="errorCategoria"></p>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">
-                                Precio de Venta <span class="text-red-400">*</span>
-                            </label>
-                            <div class="relative">
-                                <span class="absolute left-3 top-2 text-gray-400">$</span>
-                                <input 
-                                    type="number" 
-                                    id="inputPrecio" 
-                                    step="0.01" 
-                                    min="0" 
-                                    required
-                                    class="w-full bg-gray-700 text-white pl-8 pr-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    placeholder="0.00"
-                                >
-                            </div>
-                            <p class="text-xs text-red-400 hidden mt-1" id="errorPrecio"></p>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">
-                                Costo <span class="text-red-400">*</span>
-                            </label>
-                            <div class="relative">
-                                <span class="absolute left-3 top-2 text-gray-400">$</span>
-                                <input 
-                                    type="number" 
-                                    id="inputCosto" 
-                                    step="0.01" 
-                                    min="0" 
-                                    required
-                                    class="w-full bg-gray-700 text-white pl-8 pr-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    placeholder="0.00"
-                                >
-                            </div>
-                            <p class="text-xs text-red-400 hidden mt-1" id="errorCosto"></p>
-                        </div>
-                    </div>
-
-                    <!-- Columna Derecha -->
-                    <div class="space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">Descripción</label>
-                            <textarea 
-                                id="inputDescripcion" 
-                                rows="4"
-                                class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                placeholder="Descripción del producto..."
-                            ></textarea>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">URL de Imagen</label>
-                            <input 
-                                type="url" 
-                                id="inputImagen" 
-                                class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                placeholder="https://ejemplo.com/imagen.jpg"
-                            >
-                        </div>
-
-                        <!-- Preview de Imagen -->
-                        <div id="previewContainer" class="hidden">
-                            <label class="block text-sm font-medium text-gray-300 mb-2">Vista Previa</label>
-                            <img 
-                                id="previewImagen" 
-                                class="w-full h-32 object-cover rounded-lg border border-gray-600"
-                                alt="Preview"
-                            >
-                        </div>
-
-                        <!-- Toggle Estado -->
-                        <div class="flex items-center justify-between p-4 bg-gray-700 rounded-lg border border-gray-600">
+                <!-- Form -->
+                <form id="formProducto" class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Columna Izquierda -->
+                        <div class="space-y-5">
                             <div>
-                                <label class="block text-sm font-medium text-gray-300">Estado del Producto</label>
-                                <p class="text-xs text-gray-400">Disponible para venta</p>
+                                <label class="block text-sm font-medium text-slate-300 mb-2">
+                                    Nombre <span class="text-red-400">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="inputNombre" 
+                                    required
+                                    class="w-full bg-slate-800/50 text-white px-4 py-2.5 rounded-xl border border-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all placeholder-slate-500"
+                                    placeholder="Ej: Pizza Margarita"
+                                >
+                                <p class="text-xs text-red-400 hidden mt-1 flex items-center gap-1" id="errorNombre">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span>Campo requerido</span>
+                                </p>
                             </div>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="inputEstado" class="sr-only peer" checked>
-                                <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
-                            </label>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2">
+                                    Categoría <span class="text-red-400">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select 
+                                        id="inputCategoria" 
+                                        required
+                                        class="w-full bg-slate-800/50 text-white px-4 py-2.5 rounded-xl border border-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all appearance-none cursor-pointer"
+                                    >
+                                        <option value="">Seleccionar categoría</option>
+                                    </select>
+                                    <svg class="absolute right-3 top-3 h-5 w-5 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-xs text-red-400 hidden mt-1" id="errorCategoria"></p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2">
+                                    Precio de Venta <span class="text-red-400">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-2.5 text-slate-400">$</span>
+                                    <input 
+                                        type="number" 
+                                        id="inputPrecio" 
+                                        step="0.01" 
+                                        min="0" 
+                                        required
+                                        class="w-full bg-slate-800/50 text-white pl-8 pr-4 py-2.5 rounded-xl border border-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
+                                        placeholder="0.00"
+                                    >
+                                </div>
+                                <p class="text-xs text-red-400 hidden mt-1" id="errorPrecio"></p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2">
+                                    Costo <span class="text-red-400">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-2.5 text-slate-400">$</span>
+                                    <input 
+                                        type="number" 
+                                        id="inputCosto" 
+                                        step="0.01" 
+                                        min="0" 
+                                        required
+                                        class="w-full bg-slate-800/50 text-white pl-8 pr-4 py-2.5 rounded-xl border border-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
+                                        placeholder="0.00"
+                                    >
+                                </div>
+                                <p class="text-xs text-red-400 hidden mt-1" id="errorCosto"></p>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha -->
+                        <div class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2">Descripción</label>
+                                <textarea 
+                                    id="inputDescripcion" 
+                                    rows="4"
+                                    class="w-full bg-slate-800/50 text-white px-4 py-2.5 rounded-xl border border-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all placeholder-slate-500 resize-none"
+                                    placeholder="Descripción del producto..."
+                                ></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2">URL de Imagen</label>
+                                <input 
+                                    type="url" 
+                                    id="inputImagen" 
+                                    class="w-full bg-slate-800/50 text-white px-4 py-2.5 rounded-xl border border-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all placeholder-slate-500"
+                                    placeholder="https://ejemplo.com/imagen.jpg"
+                                >
+                            </div>
+
+                            <!-- Preview de Imagen -->
+                            <div id="previewContainer" class="hidden animate-fade-in">
+                                <label class="block text-sm font-medium text-slate-300 mb-2">Vista Previa</label>
+                                <div class="relative aspect-video rounded-xl overflow-hidden border border-slate-600 bg-slate-800">
+                                    <img 
+                                        id="previewImagen" 
+                                        class="w-full h-full object-cover"
+                                        alt="Preview"
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Toggle Estado -->
+                            <div class="flex items-center justify-between p-4 bg-slate-800/50 rounded-xl border border-slate-600">
+                                <div>
+                                    <label class="block text-sm font-medium text-white">Estado del Producto</label>
+                                    <p class="text-xs text-slate-400">Disponible para venta</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="inputEstado" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                                </label>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Alert de validación -->
-                <div id="alertValidacion" class="hidden mt-4 p-4 bg-red-900 bg-opacity-50 border border-red-700 rounded-lg">
-                    <p class="text-sm text-red-300" id="mensajeValidacion"></p>
-                </div>
+                    <!-- Alert de validación -->
+                    <div id="alertValidacion" class="hidden mt-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl animate-fade-in">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <p class="text-sm text-red-300" id="mensajeValidacion"></p>
+                        </div>
+                    </div>
 
-                <!-- Botones -->
-                <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-700">
-                    <button 
-                        type="button" 
-                        id="btnCancelar" 
-                        class="px-6 py-2 bg-gray-700 text-gray-200 rounded-lg hover:bg-gray-600 transition border border-gray-600"
-                    >
-                        Cancelar
-                    </button>
-                    <button 
-                        type="submit" 
-                        id="btnGuardar" 
-                        class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition"
-                    >
-                        Guardar
-                    </button>
-                </div>
-            </form>
+                    <!-- Botones -->
+                    <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-slate-700">
+                        <button 
+                            type="button" 
+                            id="btnCancelar" 
+                            class="px-5 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/50 transition-all border border-transparent hover:border-slate-600"
+                        >
+                            Cancelar
+                        </button>
+                        <button 
+                            type="submit" 
+                            id="btnGuardar" 
+                            class="px-6 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 font-medium"
+                        >
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>

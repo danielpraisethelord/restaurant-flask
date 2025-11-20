@@ -70,8 +70,12 @@ class ImpuestosModule {
     if (this.impuestos.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="6" class="px-6 py-4 text-center text-gray-400">
-            No hay impuestos configurados. Haz clic en "Nuevo Impuesto" para crear uno.
+          <td colspan="6" class="px-6 py-12 text-center text-slate-500">
+            <div class="flex flex-col items-center gap-3">
+                <svg class="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"></path></svg>
+                <p>No hay impuestos configurados</p>
+                <button onclick="impuestosModule.abrirModal()" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium">Crear el primero</button>
+            </div>
           </td>
         </tr>
       `;
@@ -82,58 +86,58 @@ class ImpuestosModule {
       .map((impuesto) => {
         const referencia = this.obtenerReferencia(impuesto);
         const estadoBadge = impuesto.activo
-          ? '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-900 text-green-300">Activo</span>'
-          : '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-700 text-gray-400">Inactivo</span>';
+          ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20">Activo</span>'
+          : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-700 text-slate-400 border border-slate-600">Inactivo</span>';
 
         return `
-          <tr class="hover:bg-gray-750 transition-colors">
-            <td class="px-6 py-4 whitespace-nowrap text-gray-100 font-medium">
+          <tr class="hover:bg-slate-800/30 transition-colors group">
+            <td class="px-6 py-4 whitespace-nowrap text-white font-medium">
               ${impuesto.nombre}
             </td>
-            <td class="px-6 py-4 whitespace-nowrap text-gray-300">
+            <td class="px-6 py-4 whitespace-nowrap text-slate-300">
               ${impuesto.porcentaje}%
             </td>
-            <td class="px-6 py-4 whitespace-nowrap text-gray-300">
+            <td class="px-6 py-4 whitespace-nowrap text-slate-300">
               ${this.formatearAplicacion(impuesto.aplicacion)}
             </td>
-            <td class="px-6 py-4 whitespace-nowrap text-gray-300">
+            <td class="px-6 py-4 whitespace-nowrap text-slate-300">
               ${referencia}
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
               ${estadoBadge}
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <div class="flex gap-2">
+              <div class="flex gap-2 opacity-70 group-hover:opacity-100 transition-opacity">
                 ${
                   impuesto.activo
                     ? `<button 
                       onclick="impuestosModule.desactivar(${impuesto.id})"
-                      class="text-yellow-400 hover:text-yellow-300 font-medium"
+                      class="p-1.5 rounded-lg text-yellow-400 hover:bg-yellow-400/10 transition-colors"
                       title="Desactivar"
                     >
-                      ⏸️
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </button>`
                     : `<button 
                       onclick="impuestosModule.activar(${impuesto.id})"
-                      class="text-green-400 hover:text-green-300 font-medium"
+                      class="p-1.5 rounded-lg text-green-400 hover:bg-green-400/10 transition-colors"
                       title="Activar"
                     >
-                      ▶️
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </button>`
                 }
                 <button 
                   onclick="impuestosModule.editar(${impuesto.id})"
-                  class="text-blue-400 hover:text-blue-300 font-medium"
+                  class="p-1.5 rounded-lg text-blue-400 hover:bg-blue-400/10 transition-colors"
                   title="Editar"
                 >
-                  ✏️
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                 </button>
                 <button 
                   onclick="impuestosModule.eliminar(${impuesto.id})"
-                  class="text-red-400 hover:text-red-300 font-medium"
+                  class="p-1.5 rounded-lg text-red-400 hover:bg-red-400/10 transition-colors"
                   title="Eliminar"
                 >
-                  🗑️
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                 </button>
               </div>
             </td>
@@ -148,12 +152,12 @@ class ImpuestosModule {
    */
   obtenerReferencia(impuesto) {
     if (impuesto.aplicacion === "global") {
-      return '<span class="text-gray-500">-</span>';
+      return '<span class="text-slate-500">-</span>';
     } else if (impuesto.aplicacion === "categoria") {
-      return impuesto.categoria || "-";
+      return `<span class="inline-flex items-center gap-1"><svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg> ${impuesto.categoria || "-"}</span>`;
     } else if (impuesto.aplicacion === "producto") {
       const producto = this.productos.find((p) => p.id === impuesto.producto_id);
-      return producto ? producto.nombre : `Producto #${impuesto.producto_id}`;
+      return `<span class="inline-flex items-center gap-1"><svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg> ${producto ? producto.nombre : `Producto #${impuesto.producto_id}`}</span>`;
     }
     return "-";
   }
@@ -163,9 +167,9 @@ class ImpuestosModule {
    */
   formatearAplicacion(aplicacion) {
     const tipos = {
-      global: "🌍 Global",
-      categoria: "📁 Categoría",
-      producto: "🍔 Producto",
+      global: '<span class="flex items-center gap-1 text-indigo-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Global</span>',
+      categoria: '<span class="flex items-center gap-1 text-purple-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg> Categoría</span>',
+      producto: '<span class="flex items-center gap-1 text-pink-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg> Producto</span>',
     };
     return tipos[aplicacion] || aplicacion;
   }
@@ -176,6 +180,8 @@ class ImpuestosModule {
   abrirModal(impuesto = null) {
     this.impuestoEditando = impuesto;
     const modal = document.getElementById("modalImpuesto");
+    const backdrop = document.getElementById("modalBackdrop");
+    const panel = document.getElementById("modalPanel");
     const title = document.getElementById("modalTitle");
     const form = document.getElementById("formImpuesto");
 
@@ -204,6 +210,11 @@ class ImpuestosModule {
     }
 
     modal.classList.remove("hidden");
+    // Animations
+    setTimeout(() => {
+        backdrop.classList.remove("opacity-0");
+        panel.classList.remove("opacity-0", "translate-y-4", "sm:translate-y-0", "sm:scale-95");
+    }, 10);
   }
 
   /**
@@ -211,8 +222,16 @@ class ImpuestosModule {
    */
   cerrarModal() {
     const modal = document.getElementById("modalImpuesto");
-    modal.classList.add("hidden");
-    this.impuestoEditando = null;
+    const backdrop = document.getElementById("modalBackdrop");
+    const panel = document.getElementById("modalPanel");
+
+    backdrop.classList.add("opacity-0");
+    panel.classList.add("opacity-0", "translate-y-4", "sm:translate-y-0", "sm:scale-95");
+
+    setTimeout(() => {
+        modal.classList.add("hidden");
+        this.impuestoEditando = null;
+    }, 300);
   }
 
   /**
@@ -280,7 +299,7 @@ class ImpuestosModule {
       }
 
       if (response.success) {
-        alert(response.message || "Impuesto guardado correctamente");
+        // alert(response.message || "Impuesto guardado correctamente");
         this.cerrarModal();
         await this.cargarImpuestos();
       } else {
@@ -316,7 +335,7 @@ class ImpuestosModule {
     try {
       const response = await this.api.delete(`/impuestos/${id}`);
       if (response.success) {
-        alert("Impuesto eliminado correctamente");
+        // alert("Impuesto eliminado correctamente");
         await this.cargarImpuestos();
       } else {
         alert(response.message || "Error al eliminar impuesto");
@@ -334,7 +353,7 @@ class ImpuestosModule {
     try {
       const response = await this.api.put(`/impuestos/${id}/activar`, {});
       if (response.success) {
-        alert("Impuesto activado correctamente");
+        // alert("Impuesto activado correctamente");
         await this.cargarImpuestos();
       } else {
         alert(response.message || "Error al activar impuesto");
@@ -352,7 +371,7 @@ class ImpuestosModule {
     try {
       const response = await this.api.put(`/impuestos/${id}/desactivar`, {});
       if (response.success) {
-        alert("Impuesto desactivado correctamente");
+        // alert("Impuesto desactivado correctamente");
         await this.cargarImpuestos();
       } else {
         alert(response.message || "Error al desactivar impuesto");

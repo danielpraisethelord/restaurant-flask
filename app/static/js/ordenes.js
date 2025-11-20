@@ -46,10 +46,18 @@ class OrdenesModule {
     if (productos.length === 0) {
       if (orderDiv) {
         orderDiv.innerHTML =
-          '<p class="text-gray-400">No hay productos en la orden.</p>';
+          '<div class="flex flex-col items-center justify-center h-64 text-slate-500"><svg class="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg><p class="text-lg font-medium">La orden está vacía</p><p class="text-sm">Agrega productos del menú</p></div>';
       }
-      if (saveBtn) saveBtn.disabled = true;
+      if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.classList.add("opacity-50", "cursor-not-allowed");
+      }
       return;
+    }
+
+    if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.classList.remove("opacity-50", "cursor-not-allowed");
     }
 
     let subtotalSinDescuento = 0;
@@ -77,31 +85,36 @@ class OrdenesModule {
           });
         }
 
-        return `<tr>
-          <td class="px-2 py-1 text-gray-100">
-            ${p.nombre}
-            ${
-              descuento
-                ? `<br><span class="text-xs text-yellow-400">🏷️ ${descuento.nombre}</span>`
-                : ""
-            }
-          </td>
-          <td class="px-2 py-1 text-gray-100">${p.cantidad}</td>
-          <td class="px-2 py-1 text-gray-100">
-            ${
-              descuento
-                ? `<span class="text-xs text-gray-500 line-through">$${p.precio.toFixed(
-                    2
-                  )}</span><br>`
-                : ""
-            }
-            $${precioConDescuento.toFixed(2)}
-          </td>
-          <td class="px-2 py-1 text-gray-100">$${subtotal.toFixed(2)}</td>
-          <td><button class="text-red-400 hover:text-red-600 text-xs" onclick="window.ordenesModule.removeFromOrder(${
-            p.id
-          })">Eliminar</button></td>
-        </tr>`;
+        return `<div class="group flex items-center justify-between p-3 mb-2 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-slate-600 transition-all">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+                <span class="font-medium text-white truncate">${p.nombre}</span>
+                ${
+                  descuento
+                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                        ${descuento.nombre}
+                       </span>`
+                    : ""
+                }
+            </div>
+            <div class="text-sm text-slate-400 mt-0.5">
+                ${p.cantidad} x $${precioConDescuento.toFixed(2)}
+                ${descuento ? `<span class="line-through text-slate-600 ml-1 text-xs">$${p.precio.toFixed(2)}</span>` : ''}
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-4">
+            <span class="font-bold text-white">$${subtotal.toFixed(2)}</span>
+            <button 
+                class="p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors" 
+                onclick="window.ordenesModule.removeFromOrder(${p.id})"
+                title="Eliminar producto"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+          </div>
+        </div>`;
       })
       .join("");
 
@@ -109,42 +122,40 @@ class OrdenesModule {
 
     if (orderDiv) {
       orderDiv.innerHTML = `
-        <table class="min-w-full divide-y divide-gray-700 mb-2">
-          <thead><tr>
-            <th class="px-2 py-1 text-xs text-gray-400">Producto</th>
-            <th class="px-2 py-1 text-xs text-gray-400">Cantidad</th>
-            <th class="px-2 py-1 text-xs text-gray-400">Precio</th>
-            <th class="px-2 py-1 text-xs text-gray-400">Subtotal</th>
-            <th></th>
-          </tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-        ${
-          totalDescuentos > 0
-            ? `
-        <div class="border-t border-gray-700 pt-2 mt-2 space-y-1">
-          <div class="flex justify-between text-sm text-gray-400">
-            <span>Subtotal:</span>
-            <span>$${subtotalSinDescuento.toFixed(2)}</span>
-          </div>
-          <div class="flex justify-between text-sm text-yellow-400">
-            <span>🏷️ Descuentos aplicados:</span>
-            <span>-$${totalDescuentos.toFixed(2)}</span>
-          </div>
+        <div class="space-y-1 mb-4 max-h-[calc(100vh-450px)] overflow-y-auto custom-scrollbar pr-2">
+            ${rows}
         </div>
-        `
-            : ""
-        }
-        <div class="text-right text-gray-200 font-bold text-lg mt-2 pt-2 border-t border-gray-700">
-          Subtotal: $${total.toFixed(2)}
-        </div>
-        <div class="text-right text-xs text-gray-400 mt-1">
-          📊 Los impuestos se calcularán al guardar la orden
+        
+        <div class="mt-auto space-y-3 bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 backdrop-blur-sm">
+            ${
+              totalDescuentos > 0
+                ? `
+            <div class="flex justify-between text-sm text-slate-400">
+                <span>Subtotal</span>
+                <span>$${subtotalSinDescuento.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between text-sm text-amber-400">
+                <span class="flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                    Descuentos
+                </span>
+                <span>-$${totalDescuentos.toFixed(2)}</span>
+            </div>
+            <div class="h-px bg-slate-700/50 my-1"></div>
+            `
+                : ""
+            }
+            
+            <div class="flex justify-between items-end">
+                <span class="text-slate-300 font-medium">Total Estimado</span>
+                <span class="text-2xl font-bold text-white">$${total.toFixed(2)}</span>
+            </div>
+            <p class="text-xs text-slate-500 text-right italic">
+                * Impuestos calculados al guardar
+            </p>
         </div>
       `;
     }
-
-    if (saveBtn) saveBtn.disabled = false;
   }
 
   /**
@@ -188,6 +199,7 @@ class OrdenesModule {
         this.currentOrder = {};
         this.renderCurrentOrder();
         await this.loadOrders();
+        // TODO: Use flash message
         alert("Orden guardada correctamente");
       } else {
         alert(data.message || "Error al guardar la orden");
@@ -208,7 +220,7 @@ class OrdenesModule {
       const data = await this.api.getOrdenes();
       if (!data.success || !data.ordenes || data.ordenes.length === 0) {
         ordersDiv.innerHTML =
-          '<p class="text-gray-400">No hay órdenes guardadas.</p>';
+          '<div class="flex flex-col items-center justify-center h-40 text-slate-500"><svg class="w-12 h-12 mb-3 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg><p class="text-sm">No hay órdenes guardadas</p></div>';
         return;
       }
 
@@ -219,7 +231,7 @@ class OrdenesModule {
     } catch (error) {
       console.error("Error loading orders:", error);
       ordersDiv.innerHTML =
-        '<p class="text-red-400">Error al cargar órdenes.</p>';
+        '<p class="text-red-400 text-center py-4">Error al cargar órdenes.</p>';
     }
   }
 
@@ -235,9 +247,9 @@ class OrdenesModule {
         const precio = p.precio_unitario ?? p.precio ?? 0;
         const subtotalProducto = precio * p.cantidad;
         subtotal += subtotalProducto;
-        return `<li class="flex justify-between text-gray-100 text-sm">
-          <span>${nombre} x${p.cantidad}</span>
-          <span>$${subtotalProducto.toFixed(2)}</span>
+        return `<li class="flex justify-between text-slate-300 text-sm py-1">
+          <span>${nombre} <span class="text-slate-500">x${p.cantidad}</span></span>
+          <span class="font-medium">$${subtotalProducto.toFixed(2)}</span>
         </li>`;
       })
       .join("");
@@ -251,14 +263,14 @@ class OrdenesModule {
     let impuestosHtml = "";
     if (impuestos.length > 0) {
       impuestosHtml = `
-        <div class="border-t border-gray-700 pt-2 mt-2 space-y-1">
-          <div class="flex justify-between text-xs text-gray-400">
+        <div class="border-t border-slate-700/50 pt-2 mt-2 space-y-1 bg-slate-800/30 -mx-3 px-3 pb-2 mb-[-0.75rem]">
+          <div class="flex justify-between text-xs text-slate-400">
             <span>Subtotal:</span>
             <span>$${subtotal.toFixed(2)}</span>
           </div>
           ${impuestos.map(imp => `
             <div class="flex justify-between text-xs text-blue-400">
-              <span>📊 ${imp.nombre} (${imp.porcentaje}%):</span>
+              <span>${imp.nombre} (${imp.porcentaje}%):</span>
               <span>+$${imp.monto.toFixed(2)}</span>
             </div>
           `).join('')}
@@ -266,20 +278,31 @@ class OrdenesModule {
       `;
     }
 
-    return `<div class="mb-4 p-3 border border-gray-700 rounded-lg">
-      <div class="flex justify-between items-center mb-2">
-        <span class="font-semibold text-gray-200">Orden #${idx + 1}</span>
+    return `<div class="mb-4 p-4 glass-card hover:border-slate-600 transition-all group">
+      <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-700/50">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                <span class="font-bold text-sm">#${idx + 1}</span>
+            </div>
+            <span class="text-xs text-slate-400">Orden Pendiente</span>
+        </div>
         <button 
-          class="bg-green-700 hover:bg-green-600 text-white px-3 py-1 rounded text-xs font-semibold transition duration-200" 
+          class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-lg shadow-emerald-500/20 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed" 
           onclick="window.ordenesModule.abrirModalPago(${idx})" 
           ${orden.pagada ? "disabled" : ""}
-        >${orden.pagada ? "Pagada" : "Pagar"}</button>
+        >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            ${orden.pagada ? "Pagada" : "Pagar"}
+        </button>
       </div>
-      <ul>${productosHtml}</ul>
+      <ul class="space-y-1 mb-3">${productosHtml}</ul>
+      
+      <div class="flex justify-between items-end pt-2 border-t border-slate-700/50">
+        <span class="text-xs text-slate-500">Total a pagar</span>
+        <span class="text-lg font-bold text-white">$${total.toFixed(2)}</span>
+      </div>
+      
       ${impuestosHtml}
-      <div class="text-right text-gray-300 font-semibold mt-2 ${impuestos.length > 0 ? 'border-t border-gray-700 pt-2' : ''}">
-        Total: $${total.toFixed(2)}
-      </div>
     </div>`;
   }
 

@@ -1,0 +1,1 @@
+docker exec -it redis_server redis-cli get ordenes:5678 | jq -r | jq

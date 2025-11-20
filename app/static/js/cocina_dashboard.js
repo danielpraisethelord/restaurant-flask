@@ -67,28 +67,37 @@ class CocinaDashboardModule {
     /**
      * Actualizar indicador de conexión
      */
+    /**
+     * Actualizar indicador de conexión
+     */
     updateConexionEstado(estado) {
         const estados = {
             'conectado': {
-                class: 'border-green-500',
-                text: '✅ Conectado - Actualizaciones en tiempo real activas',
-                color: 'text-green-300'
+                class: 'border-emerald-500/30 bg-emerald-500/10',
+                text: 'Conectado - En tiempo real',
+                color: 'text-emerald-400',
+                icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>'
             },
             'desconectado': {
-                class: 'border-red-500',
-                text: '❌ Desconectado - Intentando reconectar...',
-                color: 'text-red-300'
+                class: 'border-red-500/30 bg-red-500/10',
+                text: 'Desconectado - Intentando reconectar...',
+                color: 'text-red-400',
+                icon: '<div class="animate-spin h-4 w-4 border-2 border-red-500 border-t-transparent rounded-full"></div>'
             },
             'error': {
-                class: 'border-yellow-500',
-                text: '⚠️ Error de conexión - Por favor recarga la página',
-                color: 'text-yellow-300'
+                class: 'border-amber-500/30 bg-amber-500/10',
+                text: 'Error de conexión - Recarga la página',
+                color: 'text-amber-400',
+                icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>'
             }
         };
 
         const config = estados[estado] || estados['error'];
-        this.dom.conexion.className = `mb-4 p-3 bg-gray-800 rounded-lg border-l-4 ${config.class}`;
-        this.dom.conexion.innerHTML = `<p class="text-sm ${config.color}">${config.text}</p>`;
+        this.dom.conexion.className = `mb-6 p-4 rounded-xl border backdrop-blur-sm flex items-center gap-3 animate-fade-in ${config.class}`;
+        this.dom.conexion.innerHTML = `
+            <div class="${config.color}">${config.icon}</div>
+            <p class="text-sm font-bold ${config.color}">${config.text}</p>
+        `;
     }
 
     /**
@@ -104,7 +113,7 @@ class CocinaDashboardModule {
             }
         } catch (error) {
             console.error('Error cargando órdenes:', error);
-            alert('Error al cargar órdenes pendientes');
+            // alert('Error al cargar órdenes pendientes');
         } finally {
             this.showLoading(false);
         }
@@ -186,42 +195,49 @@ class CocinaDashboardModule {
         const productos = orden.productos || [];
         
         return `
-            <div class="bg-gray-800 rounded-lg shadow-xl border-l-4 ${estadoConfig.borderColor} p-6 transition-all duration-300 hover:shadow-2xl orden-card" data-orden-id="${orden.id}">
+            <div class="glass-card p-0 overflow-hidden hover:scale-[1.02] transition-all duration-300 orden-card border-l-4 ${estadoConfig.borderColor}" data-orden-id="${orden.id}">
                 <!-- Header -->
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-2xl font-bold text-white">Orden #${orden.id}</h3>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold ${estadoConfig.badgeClass}">
-                        ${estadoConfig.label}
-                    </span>
-                </div>
+                <div class="p-5 border-b border-white/5 bg-slate-800/30">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                            <span class="text-slate-400 text-sm font-normal">#</span>${orden.id}
+                        </h3>
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold border ${estadoConfig.badgeClass}">
+                            ${estadoConfig.label}
+                        </span>
+                    </div>
 
-                <!-- Timer -->
-                <div class="mb-4 p-3 bg-gray-700 rounded-lg">
-                    <p class="text-sm text-gray-400">Tiempo transcurrido:</p>
-                    <p id="timer-${orden.id}" class="text-xl font-bold ${estadoConfig.timerColor}">
-                        Calculando...
-                    </p>
+                    <!-- Timer -->
+                    <div class="flex items-center gap-2 text-sm">
+                        <svg class="w-4 h-4 ${estadoConfig.timerColor}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span class="text-slate-400">Tiempo:</span>
+                        <span id="timer-${orden.id}" class="font-mono font-bold ${estadoConfig.timerColor}">
+                            00m 00s
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Productos -->
-                <div class="mb-4">
-                    <p class="text-sm text-gray-400 mb-2">Productos:</p>
-                    <ul class="space-y-2">
+                <div class="p-5 bg-slate-900/20">
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Productos (${productos.reduce((acc, p) => acc + p.cantidad, 0)})</p>
+                    <ul class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar pr-1">
                         ${productos.map(p => `
-                            <li class="flex justify-between items-center p-2 bg-gray-700 rounded">
-                                <div>
-                                    <span class="text-white font-medium">${this.escapeHtml(p.producto_nombre || 'Producto')}</span>
-                                    <span class="text-gray-400 text-sm ml-2">${this.escapeHtml(p.producto_categoria || '')}</span>
+                            <li class="flex justify-between items-start p-3 bg-slate-800/50 rounded-xl border border-slate-700/50">
+                                <div class="flex-1">
+                                    <span class="text-white font-medium block">${this.escapeHtml(p.producto_nombre || 'Producto')}</span>
+                                    <span class="text-slate-400 text-xs">${this.escapeHtml(p.producto_categoria || '')}</span>
                                 </div>
-                                <span class="bg-blue-600 text-white px-2 py-1 rounded text-sm font-bold">x${p.cantidad}</span>
+                                <span class="ml-3 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2.5 py-1 rounded-lg text-sm font-bold">x${p.cantidad}</span>
                             </li>
                         `).join('')}
                     </ul>
                 </div>
 
                 <!-- Botones de Acción -->
-                <div class="flex gap-2">
-                    ${this.renderBotonesAccion(orden)}
+                <div class="p-5 border-t border-white/5 bg-slate-800/30">
+                    <div class="flex gap-2">
+                        ${this.renderBotonesAccion(orden)}
+                    </div>
                 </div>
             </div>
         `;
@@ -237,9 +253,10 @@ class CocinaDashboardModule {
             return `
                 <button 
                     onclick="cocinaModule.cambiarEstado(${orden.id}, 'en_preparacion')"
-                    class="flex-1 bg-yellow-600 hover:bg-yellow-500 text-white py-2 rounded-lg font-bold transition"
+                    class="flex-1 bg-amber-600 hover:bg-amber-500 text-white py-3 rounded-xl font-bold transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 group"
                 >
-                    🍳 Iniciar Preparación
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14v6m-3-3h6M6 10h2a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2zm10 0h2a2 2 0 002-2V6a2 2 0 00-2-2h-2a2 2 0 00-2 2v2a2 2 0 002 2zM6 20h2a2 2 0 002-2v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2z"></path></svg>
+                    Iniciar Preparación
                 </button>
             `;
         }
@@ -248,9 +265,10 @@ class CocinaDashboardModule {
             return `
                 <button 
                     onclick="cocinaModule.cambiarEstado(${orden.id}, 'lista')"
-                    class="flex-1 bg-green-600 hover:bg-green-500 text-white py-2 rounded-lg font-bold transition"
+                    class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 group"
                 >
-                    ✅ Marcar como Lista
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Marcar Lista
                 </button>
             `;
         }
@@ -259,9 +277,10 @@ class CocinaDashboardModule {
             return `
                 <button 
                     onclick="cocinaModule.cambiarEstado(${orden.id}, 'entregada')"
-                    class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-bold transition"
+                    class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 group"
                 >
-                    🚚 Marcar como Entregada
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                    Entregar Orden
                 </button>
             `;
         }
@@ -284,7 +303,7 @@ class CocinaDashboardModule {
             }
         } catch (error) {
             console.error('Error actualizando estado:', error);
-            alert('Error al actualizar estado de la orden');
+            this.showNotification('Error al actualizar estado', 'error');
         }
     }
 
@@ -304,9 +323,9 @@ class CocinaDashboardModule {
             const segundos = diff % 60;
 
             if (minutos > 0) {
-                timerElement.textContent = `Hace ${minutos}m ${segundos}s`;
+                timerElement.textContent = `${minutos}m ${segundos}s`;
             } else {
-                timerElement.textContent = `Hace ${segundos}s`;
+                timerElement.textContent = `${segundos}s`;
             }
         };
 
@@ -324,26 +343,26 @@ class CocinaDashboardModule {
         const configs = {
             'pendiente': {
                 label: 'PENDIENTE',
-                badgeClass: 'bg-red-900 text-red-200',
-                borderColor: 'border-red-600',
+                badgeClass: 'bg-red-500/20 text-red-300 border-red-500/30',
+                borderColor: 'border-red-500',
                 timerColor: 'text-red-400'
             },
             'en_preparacion': {
                 label: 'EN PREPARACIÓN',
-                badgeClass: 'bg-yellow-900 text-yellow-200',
-                borderColor: 'border-yellow-600',
-                timerColor: 'text-yellow-400'
+                badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                borderColor: 'border-amber-500',
+                timerColor: 'text-amber-400'
             },
             'lista': {
                 label: 'LISTA',
-                badgeClass: 'bg-green-900 text-green-200',
-                borderColor: 'border-green-600',
-                timerColor: 'text-green-400'
+                badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                borderColor: 'border-emerald-500',
+                timerColor: 'text-emerald-400'
             },
             'entregada': {
                 label: 'ENTREGADA',
-                badgeClass: 'bg-blue-900 text-blue-200',
-                borderColor: 'border-blue-600',
+                badgeClass: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+                borderColor: 'border-blue-500',
                 timerColor: 'text-blue-400'
             }
         };
